@@ -348,6 +348,7 @@ public class LabRubricService {
                         new ChallengeRubric(challenge.getId(), challenge.getChallengeNumber(), challenge.getName(),
                                 classRubrics, relationRubrics, testcaseRubrics, challenge.isHasMmd(),
                                 challenge.isHasClass(),
+                                challenge.isHasTestcase(),
                                 Math.max(1, challenge.getWeight()),
                                 Math.max(1, challenge.getClassWeight()),
                                 Math.max(1, challenge.getMmdWeight()),

@@ -236,6 +236,7 @@ export default function SolutionManagement() {
       relations: challenge.relations || [],
       hasMmd: challenge.hasMmd !== false,
       hasClass: challenge.hasClass !== false,
+      hasTestcase: challenge.hasTestcase !== false,
       weight: challenge.weight > 0 ? challenge.weight : 1,
       classWeight: challenge.classWeight > 0 ? challenge.classWeight : 1,
       mmdWeight: challenge.mmdWeight > 0 ? challenge.mmdWeight : 1,
@@ -510,6 +511,7 @@ export default function SolutionManagement() {
               relations: fragment.relations || [],
               hasMmd: fragment.hasMmd === true,
               hasClass: fragment.hasClass !== false,
+              hasTestcase: fragment.hasTestcase !== false,
             }
             : c
         ));
@@ -523,6 +525,7 @@ export default function SolutionManagement() {
           relations: fragment.relations || [],
           hasMmd: fragment.hasMmd === true,
           hasClass: fragment.hasClass !== false,
+          hasTestcase: fragment.hasTestcase !== false,
           weight: fragment.weight > 0 ? fragment.weight : 1,
           classWeight: fragment.classWeight > 0 ? fragment.classWeight : 1,
           mmdWeight: fragment.mmdWeight > 0 ? fragment.mmdWeight : 1,
@@ -1126,6 +1129,7 @@ export default function SolutionManagement() {
                   relations: [],
                   hasMmd: true,
                   hasClass: true,
+                  hasTestcase: true,
                   weight: 1,
                   classWeight: 1,
                   mmdWeight: 1,

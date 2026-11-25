@@ -12,9 +12,11 @@ public final class ChallengePillarApplicability {
 
     public static void requireAtLeastOne(boolean hasClass,
                                          boolean hasMmd,
+                                         boolean hasTestcase,
                                          int operationalTestcaseCount,
                                          String challengeLabel) {
-        if (hasClass || hasMmd || operationalTestcaseCount > 0) {
+        boolean otApplicable = hasTestcase && operationalTestcaseCount > 0;
+        if (hasClass || hasMmd || otApplicable) {
             return;
         }
         String name = challengeLabel != null && !challengeLabel.isBlank()
@@ -23,6 +25,6 @@ public final class ChallengePillarApplicability {
         throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "\"" + name + "\" must keep at least one scoring pillar "
-                        + "(Requires Declaration Test, Requires MMD diagram, or operational testcases).");
+                        + "(Requires Declaration Test, Requires MMD diagram, or Requires Operational Testcase).");
     }
 }

@@ -743,7 +743,9 @@ public class ClassStructureService {
                                                                   UUID challengeId,
                                                                   DisclosureMode disclosureMode) {
         ChallengeRubric challengeRubric = challengeRubricFromCache(labId, challengeId);
-        if (challengeRubric == null || challengeRubric.testcases().isEmpty()) {
+        if (challengeRubric == null
+                || !challengeRubric.hasTestcase()
+                || challengeRubric.testcases().isEmpty()) {
             return List.of();
         }
         List<SubmissionTestcaseResult> persisted =

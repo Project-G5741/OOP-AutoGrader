@@ -129,6 +129,7 @@ CREATE TABLE IF NOT EXISTS challenge (
     challenge_number INTEGER NOT NULL,
     has_mmd          BOOLEAN NOT NULL DEFAULT TRUE,
     has_class        BOOLEAN NOT NULL DEFAULT TRUE,
+    has_testcase     BOOLEAN NOT NULL DEFAULT TRUE,
     weight           INTEGER NOT NULL DEFAULT 1,
     class_weight     INTEGER NOT NULL DEFAULT 1,
     mmd_weight       INTEGER NOT NULL DEFAULT 1,

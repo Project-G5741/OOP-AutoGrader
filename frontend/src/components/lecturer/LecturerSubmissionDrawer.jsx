@@ -43,10 +43,12 @@ export default function LecturerSubmissionDrawer({
   challengeLabel,
   hasMmd = true,
   hasClass = true,
+  hasTestcase = true,
   student,
 }) {
   const classApplicable = hasClass !== false;
   const mmdApplicable = hasMmd !== false;
+  const otFlagOn = hasTestcase !== false;
   const [activeTab, setActiveTab] = useState('mmd');
   const [classData, setClassData] = useState([]);
   const [mmdData, setMmdData] = useState([]);
@@ -55,7 +57,7 @@ export default function LecturerSubmissionDrawer({
   const [error, setError] = useState(null);
   const [mmdError, setMmdError] = useState(null);
 
-  const testcaseApplicable = testcases.length > 0;
+  const testcaseApplicable = otFlagOn && testcases.length > 0;
   const showPillarTabs = classApplicable || mmdApplicable || testcaseApplicable;
 
   useEffect(() => {
@@ -142,18 +144,20 @@ export default function LecturerSubmissionDrawer({
         }
       }
 
-      try {
-        const tcResponse = await apiFetch(testcasesUrl, { headers: authHeaders() });
-        if (!tcResponse.ok) {
-          throw new Error(await friendlyLoadErrorFromResponse(tcResponse));
-        }
-        const tcJson = await tcResponse.json();
-        if (!cancelled) {
-          setTestcases(Array.isArray(tcJson) ? tcJson : []);
-        }
-      } catch {
-        if (!cancelled) {
-          setTestcases([]);
+      if (otFlagOn) {
+        try {
+          const tcResponse = await apiFetch(testcasesUrl, { headers: authHeaders() });
+          if (!tcResponse.ok) {
+            throw new Error(await friendlyLoadErrorFromResponse(tcResponse));
+          }
+          const tcJson = await tcResponse.json();
+          if (!cancelled) {
+            setTestcases(Array.isArray(tcJson) ? tcJson : []);
+          }
+        } catch {
+          if (!cancelled) {
+            setTestcases([]);
+          }
         }
       }
 
@@ -166,7 +170,7 @@ export default function LecturerSubmissionDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, labId, challengeId, classApplicable, mmdApplicable, student?.studentId, student?.submissionId]);
+  }, [open, labId, challengeId, classApplicable, mmdApplicable, otFlagOn, student?.studentId, student?.submissionId]);
 
   if (!open || !student) {
     return null;

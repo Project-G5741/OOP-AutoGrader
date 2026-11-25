@@ -45,7 +45,9 @@ public record LabPillarScores(
                 if (challenge.hasClass()) {
                     declaration.add(new WeightedPercentage(weight, pillarOrZero(scores == null ? null : scores.classPillar())));
                 }
-                boolean operationalApplies = challenge.testcases() != null && !challenge.testcases().isEmpty();
+                boolean operationalApplies = challenge.hasTestcase()
+                        && challenge.testcases() != null
+                        && !challenge.testcases().isEmpty();
                 if (operationalApplies) {
                     operational.add(new WeightedPercentage(weight, pillarOrZero(scores == null ? null : scores.testcasePillar())));
                 }

@@ -407,6 +407,7 @@ public class LabCloneService {
                 relations,
                 source.hasMmd(),
                 source.hasClass(),
+                source.hasTestcase(),
                 source.weight(),
                 source.classWeight(),
                 source.mmdWeight(),

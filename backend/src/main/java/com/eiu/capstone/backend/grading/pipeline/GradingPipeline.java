@@ -104,7 +104,9 @@ public class GradingPipeline {
 
         boolean classApplicable = challengeRubric.hasClass();
         boolean mmdApplicable = challengeRubric.hasMmd();
-        boolean testcaseApplicable = !challengeRubric.testcases().isEmpty();
+        boolean testcaseApplicable = challengeRubric.hasTestcase()
+                && challengeRubric.testcases() != null
+                && !challengeRubric.testcases().isEmpty();
 
         Path classesDir = folderResult.folder.resolve("classes");
         long parseStart = System.currentTimeMillis();

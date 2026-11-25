@@ -431,6 +431,7 @@ public class LabStructureService {
                             dto.relations(),
                             saved.isHasMmd(),
                             saved.isHasClass(),
+                            saved.isHasTestcase(),
                             saved.getWeight(),
                             saved.getClassWeight(),
                             saved.getMmdWeight(),
@@ -1092,6 +1093,7 @@ public class LabStructureService {
         challenge.setName(requireNonBlank(dto.name(), "Challenge name"));
         challenge.setHasMmd(dto.hasMmd());
         challenge.setHasClass(dto.hasClass());
+        challenge.setHasTestcase(dto.hasTestcase());
         challenge.setWeight(normalizeWeight(dto.weight()));
         challenge.setClassWeight(normalizeWeight(dto.classWeight()));
         challenge.setMmdWeight(normalizeWeight(dto.mmdWeight()));
@@ -2112,7 +2114,7 @@ public class LabStructureService {
                     ? 0
                     : otCounts.getOrDefault(saved.getId(), 0L).intValue();
             ChallengePillarApplicability.requireAtLeastOne(
-                    dto.hasClass(), dto.hasMmd(), otCount, saved.getName());
+                    dto.hasClass(), dto.hasMmd(), dto.hasTestcase(), otCount, saved.getName());
         }
     }
 
@@ -2191,6 +2193,7 @@ public class LabStructureService {
                 relations,
                 dto.hasMmd(),
                 dto.hasClass(),
+                dto.hasTestcase(),
                 normalizeWeight(dto.weight()),
                 normalizeWeight(dto.classWeight()),
                 normalizeWeight(dto.mmdWeight()),
@@ -2316,6 +2319,7 @@ public class LabStructureService {
                 relationDtos,
                 challenge.isHasMmd(),
                 challenge.isHasClass(),
+                challenge.isHasTestcase(),
                 normalizeWeight(challenge.getWeight()),
                 normalizeWeight(challenge.getClassWeight()),
                 normalizeWeight(challenge.getMmdWeight()),

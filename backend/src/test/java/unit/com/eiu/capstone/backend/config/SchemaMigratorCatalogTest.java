@@ -23,6 +23,7 @@ class SchemaMigratorCatalogTest {
             "com.eiu.capstone.backend.config.FieldDeclarationModifiersSchemaMigrator",
             "com.eiu.capstone.backend.config.FieldDeclarationNullabilitySchemaMigrator",
             "com.eiu.capstone.backend.config.LabAiEnabledSchemaMigrator",
+            "com.eiu.capstone.backend.config.ChallengeHasTestcaseSchemaMigrator",
             "com.eiu.capstone.backend.config.LabPrefixSchemaMigrator",
             "com.eiu.capstone.backend.config.AiFeedbackCacheSchemaMigrator",
             "com.eiu.capstone.backend.config.AiStudentCredentialSchemaMigrator",

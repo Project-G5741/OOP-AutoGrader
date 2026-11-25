@@ -224,6 +224,7 @@ public class SolutionImportService {
                 relations,
                 hasMmd,
                 true,
+                true,
                 1,
                 1,
                 1,
