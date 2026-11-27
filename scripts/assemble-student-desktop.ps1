@@ -220,6 +220,10 @@ $cloudApiUrl = $env:APP_DESKTOP_CLOUD_API_URL
 if (-not $cloudApiUrl) {
     $cloudApiUrl = $env:VITE_API_URL
 }
+$defaultCloudApiUrlFile = Join-Path $repoRoot "backend\src\main\resources\student-desktop\cloud-api-url.txt"
+if (-not $cloudApiUrl -and (Test-Path -LiteralPath $defaultCloudApiUrlFile)) {
+    $cloudApiUrl = (Get-Content -LiteralPath $defaultCloudApiUrlFile -Raw -ErrorAction SilentlyContinue)
+}
 $cloudApiUrl = if ($cloudApiUrl) { $cloudApiUrl.Trim().TrimEnd('/') } else { "" }
 Set-Content -LiteralPath (Join-Path $OutputDir "cloud-api-url.txt") -Value $cloudApiUrl -NoNewline -Encoding ascii
 if ($cloudApiUrl) {
@@ -228,7 +232,7 @@ if ($cloudApiUrl) {
         Write-Warning "Cloud URL is local. Import mascot then needs that API running; the EXE itself still runs offline."
     }
 } else {
-    Write-Warning "APP_DESKTOP_CLOUD_API_URL (or VITE_API_URL) is empty. Desktop mascot import will fail until that file is set. The EXE still runs offline."
+    Write-Warning "APP_DESKTOP_CLOUD_API_URL / VITE_API_URL / student-desktop cloud-api-url.txt are empty. Desktop mascot import will fail until that file is set. The EXE still runs offline."
 }
 
 $jdkHome = Resolve-JdkHome
