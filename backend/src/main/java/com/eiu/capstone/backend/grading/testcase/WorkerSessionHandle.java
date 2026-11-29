@@ -132,6 +132,10 @@ public final class WorkerSessionHandle implements AutoCloseable {
         return dirty;
     }
 
+    public boolean isRemote() {
+        return remote;
+    }
+
     public void markDirty() {
         dirty = true;
     }

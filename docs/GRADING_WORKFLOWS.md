@@ -725,6 +725,8 @@ When the challenge has authored OT rows, upload sets `testcaseApplicable` true a
 | `app.grading.ot-batch-parallelism` | 0 | — | Cap in-worker OT pool (0 = `availableProcessors()`) |
 | `app.grading.worker-jar` | `/app/worker.jar` | — | Thin worker JAR |
 | `app.grading.worker-java` | `java` | — | Java binary used to spawn the worker |
+| `app.grading.sandbox.enabled` | `false` | `WorkerSessionFactory` | When true, OT uses Azure VM sandbox-runner only (fail closed). See `docs/SANDBOX_RUNNER_DEPLOY.md` |
+| `app.grading.sandbox.wake.*` | off / 15 min | `SandboxWakeLeaseService` | Login + OT keep-awake for the sandbox VM; idle deallocate |
 | `app.grading.rubric-cache-ttl-minutes` | 30 | `LabRubricCache` | Rubric cache TTL |
 | `app.upload.access-cache-ttl-seconds` | 30 | `StudentTermAccessService` | Successful upload-access cache; denials not cached |
 | `app.grading.timing-log` | false | `TimingLog` | Aligned `[timing]` blocks: upload (`access`, `rubric`, `compile`, `grade`, `persist`, `plagiarism`, `total`), compile, challenge, grade submission |

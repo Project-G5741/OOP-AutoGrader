@@ -61,6 +61,10 @@ app:
     # Offline practice stays on the open worker. Render sets STUDENT_DENY_ENABLED.
     student-deny:
       enabled: false
+    sandbox:
+      enabled: false
+      wake:
+        enabled: false
     worker-jar: ${APP_DESKTOP_HOME:.}/worker.jar
     worker-java: ${DESKTOP_WORKER_JAVA:java}
     # Local practice machine: larger worker heap; OT pool capped at 2 to avoid Midterm-size

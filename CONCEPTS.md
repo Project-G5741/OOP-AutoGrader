@@ -110,6 +110,9 @@ Product name for one `workerJvmSlot` hold on upload/bulk when the lab needs oper
 ### Student deny policy
 Java-level deny installed only in the Render operational-test worker. Student frames cannot open a socket, start a process, or touch the filesystem except to read `.class` files under that test's classes directory. A blocked call fails the test with `This call was blocked.` Compile, Class-tab load, this PC, and both desktop apps stay on the open worker. It is not a kernel jail. See `docs/SANDBOX_RUNNER_DEPLOY.md`.
 
+### Sandbox wake lease
+Trial keep-awake window for the Azure VM that hosts container sandbox OT: a successful login on the sandbox-enabled local API wakes the VM and starts a **15-minute** window; OT on that API refreshes it; expiry with no OT sleeps the VM. Distinct from the OT host lease (`workerJvmSlot`). Requirements: `docs/plans/2026-11-27-001-feat-azure-vm-sandbox-ot-trial-plan.md`.
+
 ### Serialized invocation outcome
 Untrusted facts returned from the isolated testcase worker over IPC: return value JSON, stdout, field snapshots, exception names, object-check facts (`objectTypeSimpleName`, `objectFieldSnapshots`, `equalsNamed`), and an error message. The API treats this payload as data only — scoring keys such as `passed` are ignored if present. Kind is a wire-level string (normal, threw, timed out, error) that the grading layer maps to trusted outcome semantics before assertion evaluation. The exact error `This call was blocked.` is a failed test, not an infrastructure error.
 

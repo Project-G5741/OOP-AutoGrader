@@ -21,6 +21,7 @@ import com.eiu.capstone.backend.model.LoginRequest;
 import com.eiu.capstone.backend.model.ResetPasswordRequest;
 import com.eiu.capstone.backend.model.UserAccount;
 import com.eiu.capstone.backend.repository.UserAccountRepository;
+import com.eiu.capstone.backend.grading.testcase.SandboxWakeLeaseService;
 import com.eiu.capstone.backend.service.GoogleTokenVerifier;
 import com.eiu.capstone.backend.service.JwtService;
 import com.eiu.capstone.backend.service.PasswordResetService;
@@ -40,17 +41,21 @@ public class AuthController {
     private final UserService userService;
     private final PasswordResetService passwordResetService;
     private final StudentTermAccessService studentTermAccessService;
+    private final SandboxWakeLeaseService sandboxWakeLeaseService;
 
     public AuthController(GoogleTokenVerifier googleTokenVerifier, JwtService jwtService,
             UserAccountRepository userAccountRepository, UserService userService,
             PasswordResetService passwordResetService,
-            StudentTermAccessService studentTermAccessService) {
+            StudentTermAccessService studentTermAccessService,
+            @org.springframework.beans.factory.annotation.Autowired(required = false)
+                    SandboxWakeLeaseService sandboxWakeLeaseService) {
         this.googleTokenVerifier = googleTokenVerifier;
         this.jwtService = jwtService;
         this.userAccountRepository = userAccountRepository;
         this.userService = userService;
         this.passwordResetService = passwordResetService;
         this.studentTermAccessService = studentTermAccessService;
+        this.sandboxWakeLeaseService = sandboxWakeLeaseService;
     }
 
     @PostMapping("/google")
@@ -67,6 +72,7 @@ public class AuthController {
 
         var jwt = jwtService.createToken(tokenInfo, roleNames, userAccount.getIrn(),
                 userAccount.getSessionVersion());
+        wakeSandboxAfterLogin();
         return ResponseEntity.ok(toAuthResponse(jwt, userAccount, tokenInfo.getDomain(), roleNames));
     }
 
@@ -84,6 +90,7 @@ public class AuthController {
 
         var jwt = jwtService.createToken(tokenInfo, roleNames, userAccount.getIrn(),
                 userAccount.getSessionVersion());
+        wakeSandboxAfterLogin();
         return ResponseEntity.ok(toAuthResponse(jwt, userAccount, tokenInfo.getDomain(), roleNames));
     }
 
@@ -95,9 +102,16 @@ public class AuthController {
 
             var jwt = jwtService.createToken(userAccount.getEmail(), userAccount.getFullName(), "local", roleNames,
                     userAccount.getIrn(), userAccount.getSessionVersion());
+            wakeSandboxAfterLogin();
             return ResponseEntity.ok(toAuthResponse(jwt, userAccount, "local", roleNames));
         } catch (BadCredentialsException ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        }
+    }
+
+    private void wakeSandboxAfterLogin() {
+        if (sandboxWakeLeaseService != null) {
+            sandboxWakeLeaseService.ensureAwakeAsync();
         }
     }
 

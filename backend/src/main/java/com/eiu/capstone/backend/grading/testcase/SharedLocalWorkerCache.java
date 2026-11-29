@@ -64,7 +64,7 @@ public class SharedLocalWorkerCache {
         if (handle == null) {
             return;
         }
-        if (handle.isDirty() || !handle.isAlive()) {
+        if (handle.isDirty() || !handle.isAlive() || handle.isRemote()) {
             handle.close();
             return;
         }

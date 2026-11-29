@@ -17,13 +17,17 @@ Grade lab submissions: Java `.class` reflection and MMD diagram comparison on st
 | `grading/testcase/kernel/` | Spring-free coerce/compare types shipped on the thin worker JAR |
 | `grading/testcase/worker/` | Isolated worker `main`; IPC streams retained before `System.setOut` |
 | `grading/testcase/WorkerProcessClient.java` | Spawn thin worker JAR locally, env allowlist, stderr cap, respawn without releasing the host slot; resolves jar path with Docker then local Maven fallbacks when configured path is missing. OT `start()` adds the student-deny JVM flags when `app.grading.student-deny.enabled` is true; `--reflect` does not |
-| `grading/testcase/WorkerSessionFactory.java` | Always starts the local worker |
+| `grading/testcase/WorkerSessionFactory.java` | Local worker when `app.grading.sandbox.enabled=false`; remote runner when true (fail closed — no local fallback). Optional wake lease gates remote open |
+| `grading/testcase/RemoteWorkerSessionClient.java` | HTTPS session create/invoke/delete against sandbox-runner; maps lab-wide `classesDir` via `SandboxClassesDirMapper` |
+| `grading/testcase/SandboxClassesDirMapper.java` | Host compile root → container `/work/submission/...` path for batch NDJSON |
+| `grading/testcase/SandboxWakeLeaseService.java` | Azure VM wake/idle lease (`!desktop`): login `ensureAwakeAsync`, OT `ensureAwakeForOt` + `touchOt`, 15‑min idle deallocate via `az` |
+| `grading/testcase/SandboxInfraErrors.java` | Student-facing sandbox messages including waking copy |
 | `grading/testcase/LocalWorkerInfraErrors.java` | Student-facing local worker IPC/spawn fallback (`Operational test worker unavailable`) |
 | `grading/testcase/worker/StudentDenyPolicy.java` | Render OT deny for student frames. Blocked calls return `This call was blocked.` and grade as `FAILED` |
-| `grading/testcase/transport/*` | `ProcessWorkerTransport` (local NDJSON, chunked line reads) |
+| `grading/testcase/transport/*` | `ProcessWorkerTransport` (local NDJSON, chunked line reads); remote uses runner HTTP |
 | `grading/testcase/ProcessTreeKiller.java` | Descendants-first `destroyForcibly` then root |
-| `grading/testcase/WorkerSessionHandle.java` | Worker JVM session; session `reflect` + batch; dirty-bit on hang/abort; transport wait `⌈T/P⌉×τ+30`; respawn keeps the host slot |
-| `grading/testcase/SharedLocalWorkerCache.java` | Local worker warm park (`app.grading.worker-idle-ttl-ms`, default 5000); park on demand (`workerJvmSlot` waiters) or clean TTL; dirty/hang never parked |
+| `grading/testcase/WorkerSessionHandle.java` | Worker JVM session; session `reflect` + batch; dirty-bit on hang/abort; transport wait `⌈T/P⌉×τ+30`; respawn keeps the host slot; remote sessions never parked |
+| `grading/testcase/SharedLocalWorkerCache.java` | Local worker warm park (`app.grading.worker-idle-ttl-ms`, default 5000); park on demand (`workerJvmSlot` waiters) or clean TTL; dirty/hang/remote never parked |
 | `grading/testcase/worker/WorkerClassReflector.java` | One-shot `--reflect` class parse in the worker JVM (keeps student types out of API Metaspace) |
 | `grading/rubric/DryRunChallengeCatalogCache.java` | One Neon load per challenge caches validate membership + assemble maps (60s); cleared on rubric invalidate |
 | `grading/rubric/RubricMemberMaps.java` | Lookup maps built from challenge members for OT rubric assembly |

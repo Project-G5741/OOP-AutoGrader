@@ -74,12 +74,12 @@ Scores include the testcase pillar; `LabResultAssembler` maps operational testca
 
 ## Why This Matters
 
-Operational invoke runs in an isolated worker JVM (local stage 2) or container sandbox (stage 3 when enabled). Class-tab load still uses `Class.forName(..., false, ...)` in the API and does not initialize student classes. With sandbox disabled, remaining gaps are filesystem, network, same-UID `/proc`, and cgroup jail. Env allowlist is not host secret safety.
+Operational invoke runs in an isolated worker JVM (local stage 2) or container sandbox (stage 3 when `SANDBOX_ENABLED=true`). The Azure VM trial routes OT to sandbox-runner only (fail closed; no local-worker fallback); wake lease details are in `docs/SANDBOX_RUNNER_DEPLOY.md` and CONCEPTS Sandbox wake lease. Class-tab load still uses `Class.forName(..., false, ...)` in the API and does not initialize student classes. With sandbox disabled, remaining gaps are filesystem, network, same-UID `/proc`, and cgroup jail. Env allowlist is not host secret safety.
 
 **Known limitations (document, do not "fix" in-JVM):**
 
 - Timeout tree-kills the worker JVM (and Linux children) and respawns without releasing the host slot. `Future.cancel` is not the invoke timeout path.
-- Remaining stage-3 gaps: filesystem, network, same-UID `/proc`, and cgroup jail. Env allowlist is not host secret safety.
+- Stage-3 container jail closes FS/network/cgroup gaps when the Azure runner path is enabled; student-deny on the open worker remains for cloud until cutover.
 - Timeout currently maps to testcase-level `ERROR` before per-assertion evaluation; plan AE6-style per-assertion timeout rows are not fully implemented.
 
 ## When to Apply

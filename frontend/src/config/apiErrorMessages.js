@@ -89,6 +89,7 @@ export const BACKEND_MESSAGE_CONTEXTS = [
   'bulk-grade',
   'mascot-code',
   'streak-pet',
+  'upload',
 ];
 
 /** Daily mascot pet mission (`context: 'streak-pet'`) */
@@ -118,4 +119,5 @@ export const CLIENT_VALIDATION_PREFIXES = [
   'Complete the',
   'Check the testcase',
   'Add reference Java',
+  'Sandbox is starting',
 ];
