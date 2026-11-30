@@ -1,5 +1,5 @@
 // StudentUI.jsx - No hardcoded data; fully driven by props
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -18,11 +18,9 @@ import {
   Flask,
   Stack,
   Trophy,
-  Sparkle,
 } from '@phosphor-icons/react';
 import DropZone from '../ui/DropZone';
 import DangerAlert from '../ui/DangerAlert';
-import AiLearningAssistantPanel from './AiLearningAssistantPanel';
 import { getAccessToken } from '../../utils/authRoutes';
 import { ScorePill, ScoreSectionHeader, hasScoreToShow, isPillarNotApplicable } from '../ui/ScorePill';
 import { Separator } from '../ui/separator';
@@ -50,13 +48,11 @@ const TAB_LABELS = {
   mmd: 'MMD',
   class: 'Declaration Test',
   testcase: 'Operation Test',
-  ai: 'AI Assistant',
 };
 const TAB_ICONS = {
   mmd: FlowArrow,
   class: BracketsCurly,
   testcase: Flask,
-  ai: Sparkle,
 };
 const TAB_ORDER = Object.keys(TAB_LABELS);
 const HIDDEN_TESTCASES_PAGE_SIZE = 60;
@@ -248,20 +244,14 @@ export default function StudentUI({
   sessionChallengeScores = {},
   sessionChallengeBundles = {},
   sessionOverallScore = null,
-  sessionSubmissionId = null,
   error = null,
   dailySubmissionQuota = null,
-  onOpenAiSettings = null,
 }) {
   const [activeTab, setActiveTab] = useState('mmd');
   const [expandedTC, setExpandedTC] = useState(null);
   const [expandedClassName, setExpandedClassName] = useState(null);
   const [hiddenTestcasesPage, setHiddenTestcasesPage] = useState(0);
   const [now, setNow] = useState(() => new Date());
-
-  // AI feedback cache shared across challenge/lab changes so results survive tab-switching.
-  // Cleared when the selected lab changes so stale cross-lab entries are never shown.
-  const aiFeedbackCacheRef = useRef({});
 
   const dailyLimit = dailySubmissionQuota?.dailyLimit ?? 30;
   const usedToday = dailySubmissionQuota?.usedToday ?? 0;
@@ -276,12 +266,6 @@ export default function StudentUI({
     setExpandedClassName(null);
     setHiddenTestcasesPage(0);
   }, [selectedChallengeId]);
-
-  // Clear AI feedback cache whenever the user switches to a different lab
-  // so results from Lab A are never shown while viewing Lab B.
-  useEffect(() => {
-    aiFeedbackCacheRef.current = {};
-  }, [selectedLabId]);
 
   useEffect(() => {
     if (IS_DESKTOP_APP) return undefined;
@@ -300,15 +284,11 @@ export default function StudentUI({
     ?? currentBundle?.normalization_notice
     ?? null;
   const selectedLab = labs.find((lab) => String(lab.id) === String(selectedLabId)) ?? labs[0];
-  const isAiEligible = !IS_DESKTOP_APP && Boolean(selectedLab?.aiEnabled);
 
   const visibleTabs = useMemo(
     () => {
       if (!resultsRevealed) return [];
       return TAB_ORDER.filter((t) => {
-        if (t === 'ai') {
-          return isAiEligible;
-        }
         if (t === 'testcase') {
           return currentBundle?.scoreApplicability?.testcase === true
             || currentBundle?.score_applicability?.testcase === true
@@ -317,7 +297,7 @@ export default function StudentUI({
         return !isPillarNotApplicable(currentBundle, t);
       });
     },
-    [resultsRevealed, currentBundle, isAiEligible],
+    [resultsRevealed, currentBundle],
   );
 
   // If the active tab's pillar is inapplicable for the newly selected challenge (hidden from
@@ -1026,19 +1006,6 @@ export default function StudentUI({
                     <EmptyState compact title="No testcase detail data available" />
                   )}
                 </>
-              )}
-              {activeTab === 'ai' && (
-                <AiLearningAssistantPanel
-                  labId={selectedLabId}
-                  submissionId={sessionSubmissionId}
-                  challengeId={selectedChallengeId}
-                  challengeName={currentChallenge?.name}
-                  classData={classData}
-                  enabled={isAiEligible}
-                  onOpenSettings={onOpenAiSettings}
-                  externalCacheRef={aiFeedbackCacheRef}
-                  isLoadingDetails={isLoadingDetails}
-                />
               )}
                 </>
               )}

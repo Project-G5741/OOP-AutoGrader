@@ -76,7 +76,7 @@ Default section order:
 
 ## User Preferences
 
-- **No Unsolicited Descriptions / Microcopy Clutter:** Do not write boilerplate subtitle descriptions, explanatory policy paragraphs, or unrequested helper text in modals, cards, or inputs (e.g. `Import Gemini key · token management`, `Your Gemini key is stored encrypted on the server...`, `Alerts at 50% and 80%...`) unless explicitly requested by the user. Keep UI clean, minimal, and self-evident.
+- **No Unsolicited Descriptions / Microcopy Clutter:** Do not write boilerplate subtitle descriptions, explanatory policy paragraphs, or unrequested helper text in modals, cards, or inputs (e.g. `Import API key · token management`, `Your key is stored encrypted on the server...`, `Alerts at 50% and 80%...`) unless explicitly requested by the user. Keep UI clean, minimal, and self-evident.
 - **Double-Click Row to Edit:** Editable table and list rows must open their edit/manage view on double-click, ignoring double-clicks on nested interactive controls.
 
 ## Child DOX Index
@@ -126,11 +126,7 @@ Default section order:
 | `docs/sql/2026-11-14-mascot-practice-token.sql` | Operator-run: `student_mascot_practice_token` (one live desktop mascot-read JWT per student). Startup migrator applies the same table on PostgreSQL |
 | `docs/sql/2026-11-15-student-notification-read.sql` | Operator-run: `student_notification_read` (durable web student bell read-receipt keys). Startup migrator `StudentNotificationReadSchemaMigrator` applies the same table on PostgreSQL |
 | `docs/sql/2026-11-15-student-notification-dismiss.sql` | Operator-run: `student_notification_dismiss` (durable web student bell forever-hide keys). Startup migrator `StudentNotificationDismissSchemaMigrator` applies the same table on PostgreSQL |
-| `docs/sql/2026-11-16-lab-ai-enabled.sql` | Operator-run: `lab.ai_enabled` (AI Learning Assistant eligibility, default false). Startup migrator `LabAiEnabledSchemaMigrator` applies the same column on PostgreSQL |
-| `docs/sql/2026-11-16-ai-feedback-cache.sql` | Operator-run: `ai_feedback_cache` (validated Conceptual hint cache; no API keys). Startup migrator `AiFeedbackCacheSchemaMigrator` applies the same table on PostgreSQL |
-| `docs/sql/2026-11-16-ai-feedback-cache-challenge-scope.sql` | Operator-run: widen `ai_feedback_cache.learning_area` to VARCHAR(64) for challenge-scoped AI feedback cache keys. Startup migrator applies the same statement on PostgreSQL |
-| `docs/sql/2026-11-16-ai-student-credential.sql` | Operator-run: `ai_student_credential` (encrypted Gemini BYOK + token budget). Startup migrator `AiStudentCredentialSchemaMigrator` applies the same table on PostgreSQL |
-| `docs/sql/2026-11-17-ai-credential-key-invalid.sql` | Operator-run: `ai_student_credential.key_invalid` (marks expired/invalid Gemini key for early toast warning). Startup migrator applies the same column on PostgreSQL |
+| `docs/sql/2026-11-30-remove-ai-learning-assistant.sql` | Operator-run: drop `ai_feedback_cache`, `ai_student_credential`, and `lab.ai_enabled` (student AI Learning Assistant removed). Startup migrator `AiLearningAssistantRemovalSchemaMigrator` applies the same statements on PostgreSQL |
 | `docs/sql/2026-11-25-remove-mascot-goat.sql` | Operator-run: remove retired exclusive mascot `goat` (and legacy `gigi`) from `student_mascot_purchase` and reset `student_daily_streak.equipped_mascot` to `fox`. Startup migrator `StudentStreakSchemaMigrator` applies the same cleanup on PostgreSQL |
 | `docs/sql/2026-11-26-mascot-ownership-backfill.sql` | Operator-run: canonicalize hyphenated/mixed-case mascot ids in `student_daily_streak`/`student_mascot_purchase` and backfill any currently equipped non-starter mascot missing from `student_mascot_purchase`. Startup migrator `StudentStreakSchemaMigrator` applies the same statements on PostgreSQL |
 | `docs/sql/2026-11-25-oop-blitz.sql` | Operator-run: `student_oop_blitz_session` + indexes (OOP Blitz quiz/bug-hunter sessions). Startup migrator `OopBlitzSchemaMigrator` applies the same DDL on PostgreSQL |

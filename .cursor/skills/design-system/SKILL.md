@@ -56,8 +56,8 @@ The platform adheres strictly to **Swiss Modernism 2.0**:
 > [!CAUTION]
 > **3. NO UNSOLICITED VERBOSE DESCRIPTIONS (ZERO MICROCOPY CLUTTER)**  
 > Do not write redundant subtitle descriptions, advisory paragraphs, or boilerplate captions unless explicitly requested:
-> - **Forbidden (unless requested):** Subtitle text under dialog or card headers (e.g. `Import Gemini key · token management`).
-> - **Forbidden (unless requested):** Explanatory disclaimers or policy paragraphs (e.g. `Your Gemini key is stored encrypted on the server and used only for your Conceptual hints. Feedback is advisory and never changes your official score.`).
+> - **Forbidden (unless requested):** Subtitle text under dialog or card headers (e.g. `Import API key · token management`).
+> - **Forbidden (unless requested):** Explanatory disclaimers or policy paragraphs (e.g. `Your password is stored encrypted on the server and used only for account sign-in.`).
 > - **Forbidden (unless requested):** Unsolicited helper captions under progress bars or input fields (e.g. `Alerts at 50% and 80%. Hints pause at 90% (budget exhausted).`).
 > - **Required Standard:** Keep UI elements concise, self-evident, and minimal (true Swiss Modernism). Show only clear titles, direct statuses, clean input labels, and actionable validation errors.
 
@@ -509,7 +509,7 @@ focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus
 | ❌ Invisible dark mode borders (`border-transparent`) | Surfaces melt together in dark mode | Hairline calibrated border (`border-border` / `#2A3956`) |
 | ❌ Unrestricted Purple (> 10% UI) | Distorts Corporate EdTech brand palette | Keep purple strictly ≤ 10%, reserved solely for AI features |
 | ❌ Plain numbers without `tabular-nums` | Causes horizontal layout jitter during real-time updates | Add `tabular-nums` class to all numbers, scores, and timers |
-| ❌ Verbose boilerplate descriptions / unsolicited helper paragraphs (e.g. `Import Gemini key · token management`, `Your Gemini key is stored encrypted...`, `Alerts at 50% and 80%...`) | Creates microcopy clutter, degrades Swiss Modernism minimalism, wastes modal real estate | Do NOT write descriptions or explanatory paragraphs unless explicitly requested. Rely on clear titles, clean status chips, and self-evident fields |
+| ❌ Verbose boilerplate descriptions / unsolicited helper paragraphs (e.g. `Import API key · token management`, `Your key is stored encrypted...`, `Alerts at 50% and 80%...`) | Creates microcopy clutter, degrades Swiss Modernism minimalism, wastes modal real estate | Do NOT write descriptions or explanatory paragraphs unless explicitly requested. Rely on clear titles, clean status chips, and self-evident fields |
 
 ---
 

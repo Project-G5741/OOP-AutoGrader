@@ -42,10 +42,6 @@ public final class BurstLimitExemptions {
         if ("/api/lecturer/terms/mail".equals(normalizedPath)) {
             return true;
         }
-        // AI hint is a heavy single call per challenge; exempt from tight write-burst counter.
-        if ("/api/students/ai/hint".equals(normalizedPath)) {
-            return true;
-        }
         // Mascot header spam-clicks; cheap streak row update.
         if ("/api/students/streak/pet".equals(normalizedPath)) {
             return true;
