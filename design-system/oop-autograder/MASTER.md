@@ -183,7 +183,7 @@
 - ❌ **Missing cursor:pointer / focus states** — All clickable controls need clear hover/focus rings (`outline-none focus-visible:ring-2`).
 - ❌ **Layout-shifting hovers & unguarded motion** — Respect `<MotionConfig reducedMotion="user">` and `@media (prefers-reduced-motion: reduce)`.
 - ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio across Light and Dark surfaces.
-- ❌ **Unsolicited Descriptions & Microcopy Clutter** — Do not write subtitles under titles (e.g. `Import Gemini key · token management`), boilerplate disclaimers (`Your Gemini key is stored encrypted...`), or unrequested helper text (`Alerts at 50%...`) unless explicitly requested by the user. Keep dialogs, cards, and forms clean, minimal, and self-evident.
+- ❌ **Unsolicited Descriptions & Microcopy Clutter** — Do not write subtitles under titles (e.g. `Import API key · token management`), boilerplate disclaimers (`Your key is stored encrypted...`), or unrequested helper text (`Alerts at 50%...`) unless explicitly requested by the user. Keep dialogs, cards, and forms clean, minimal, and self-evident.
 
 ---
 
