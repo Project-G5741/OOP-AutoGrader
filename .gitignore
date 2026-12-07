@@ -65,3 +65,6 @@ supabase/.branches/
 
 # Local mascot draft materials
 /mascot-materials/
+
+# shrink-anything scan/cut working state
+.shrink/

@@ -513,31 +513,6 @@ export function resolveCurrentActiveHoliday() {
   return resolveActiveHolidayForDate(todayIso, adminConfig);
 }
 
-export function setDevHolidayOverride(value) {
-  if (typeof window === 'undefined') return;
-  try {
-    if (!value || value === 'auto') {
-      sessionStorage.removeItem(HOLIDAY_DEV_OVERRIDE_KEY);
-    } else {
-      sessionStorage.setItem(HOLIDAY_DEV_OVERRIDE_KEY, value);
-    }
-    window.dispatchEvent(new CustomEvent(HOLIDAY_PREVIEW_CHANGE_EVENT));
-  } catch {
-    // ignore
-  }
-}
-
-export function getDevHolidayOverride() {
-  if (typeof window === 'undefined') return 'auto';
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('holiday')) return params.get('holiday');
-    return sessionStorage.getItem(HOLIDAY_DEV_OVERRIDE_KEY) || 'auto';
-  } catch {
-    return 'auto';
-  }
-}
-
 let hasFetchedRemoteConfigThisSession = false;
 
 export function useActiveHoliday() {

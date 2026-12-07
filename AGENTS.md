@@ -84,6 +84,7 @@ Default section order:
 | Path | Scope |
 |---|---|
 | `.cursor/rules/` | Cursor MDC rules: core behavior, issue tracker, git, code quality, project context (`project_tracker: github`) |
+| `.cursor/skills/shrink-anything/` | Dead-code scan/cut skill ([EL4CTEO/shrink-anything](https://github.com/EL4CTEO/shrink-anything)); keep a cut only if this repo's own tests still pass |
 | `backend/AGENTS.md` | Spring Boot API: auth, users, labs, submission pipeline, config, security |
 | `frontend/AGENTS.md` | React + Vite SPA: auth, role dashboards, API patterns, build/deploy |
 | `docs/PROGRAM_REPORT.md` | Program overview: purpose, target users, features, setup, and how to run |
@@ -139,4 +140,4 @@ Default section order:
 - Full-stack OOP AutoGrader for EIU Capstone — students upload Java + MMD, backend compiles and grades via reflection against a PostgreSQL rubric
 - Root `npm start` runs frontend (`:5173`) and backend (`:8002`) concurrently
 - Google OAuth restricted to `@eiu.edu.vn`; JWT session; Spring Security default-deny (filter + matcher table)
-- Backend tests live under five aspect homes (`unit`, `integration`, `authorization`, `regression`, `support`) in `backend/src/test/java/`. Package-private desktop pack tests sit in `src/test/java/com/eiu/capstone/backend/desktop/` so the folder matches the package. `mvn test` from `backend/` and the Docker image build both run that suite. Frontend: Vitest utils smoke via `npm test` in `frontend/` (`src/utils/__tests__/`).
+- Backend tests live under five aspect homes (`unit`, `integration`, `authorization`, `regression`, `support`) in `backend/src/test/java/`. Package-private desktop pack and bundle tests sit in `src/test/java/com/eiu/capstone/backend/desktop/` (and `desktop/bundle/`) so the folder matches the package. `mvn test` from `backend/` and the Docker image build both run that suite. Frontend: Vitest utils smoke via `npm test` in `frontend/` (`src/utils/__tests__/`).

@@ -1,7 +1,6 @@
 export const MAX_STEPS = 44;
 /** Java `Integer.MAX_VALUE` — matches backend repeat_count cap. */
 export const MAX_REPEAT_COUNT = 2147483647;
-export const MAX_NAMED_INSTANCES = 10;
 
 export function clampRepeatCount(raw) {
   const parsed = Number.parseInt(String(raw ?? '').trim(), 10);
@@ -11,8 +10,6 @@ export function clampRepeatCount(raw) {
   return Math.min(MAX_REPEAT_COUNT, parsed);
 }
 export const TEXT_COMPARISON_MODES = ['EXACT', 'TRIMMED', 'NORMALIZED_WHITESPACE'];
-/** @deprecated use comparisonModesForAssertion */
-export const COMPARISON_MODES = TEXT_COMPARISON_MODES;
 export const NUMERIC_COMPARISON_MODES = ['EXACT', 'VALUE_ONLY'];
 
 const NUMERIC_TYPE_NAMES = new Set([
@@ -818,12 +815,6 @@ export function preferredConstructorForClass(classId, catalog) {
   return [...ctors].sort((a, b) => (a.parameters?.length || 0) - (b.parameters?.length || 0))[0];
 }
 
-export function unitTargets(catalog) {
-  const ctorTargets = catalog.constructors.map((ctor) => ({ ...ctor, kind: 'CONSTRUCTOR' }));
-  const methodTargets = catalog.methods.map((method) => ({ ...method, kind: 'METHOD' }));
-  return [...ctorTargets, ...methodTargets];
-}
-
 /** Unit member options grouped by context class (optgroups). */
 export function unitSelectableGroups(catalog) {
   const classes = [...(catalog.concreteClasses || [])].sort((a, b) => a.name.localeCompare(b.name));
@@ -860,11 +851,6 @@ export function unitSelectableGroups(catalog) {
       return { classId: cls.id, className: cls.name, items };
     })
     .filter(Boolean);
-}
-
-/** Members lecturers can pick for a UNIT testcase (excludes Composition-only shapes). */
-export function unitSelectableTargets(catalog) {
-  return unitSelectableGroups(catalog).flatMap((group) => group.items);
 }
 
 export function selectedUnitTarget(step, catalog) {
@@ -1126,15 +1112,6 @@ export function isObjectReturnStep(step, catalog) {
   return isOrdinaryRubricClassType(method.returnType, catalog);
 }
 
-export function resultClassName(step, catalog) {
-  if (!step) return null;
-  if (step.invocationKind === 'CONSTRUCTOR') {
-    return constructorClassName(step, catalog);
-  }
-  const method = catalog.methodsById.get(step.methodId);
-  return method ? coreTypeName(method.returnType) : null;
-}
-
 export function classIdForClassName(className, catalog) {
   if (!className) return null;
   const fromClass = catalog.classIdByName?.get(className);
@@ -1266,11 +1243,6 @@ export function readInstanceExpected(expectedValue) {
     // scalar
   }
   return null;
-}
-
-export function fieldsForClass(catalog, className) {
-  if (!className) return catalog.fields;
-  return catalog.fields.filter((field) => field.className === className);
 }
 
 export function unitTargetKey(step, catalog = null) {

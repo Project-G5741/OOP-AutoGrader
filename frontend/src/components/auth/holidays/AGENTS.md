@@ -12,7 +12,6 @@ Pluggable 2K HD holiday backgrounds and login pop-up ornaments for the 7 major V
 | `LoginCardHolidayDecor.jsx` | 2D holiday decorative corner/rim ornaments (`LoginCardHolidayDecor`) rendered on `.login-unified-card` and holiday logo accessories (`LogoHolidayAccessory`: Santa hat, New Year top hat with holly, Hoa Mai tassel, Jade Rabbit ears, Golden Star rosette, Witch hat with buckle, Pinwheel) perched on the Login `AppLogo` box |
 | `SessionHolidayEffects.jsx` | Session-wide `fixed` (`pointer-events: none`, `z-index: 45`) ambient animation overlay mounted at the root of `App.jsx` so falling snow, corner cobwebs with dangling spider & flying bats, Mai/Đào petals, rising sky lanterns, paper airplanes, and star confetti persist across all web routes throughout the session |
 | `sharedPrimitives.jsx` | Shared 2D decorative drawing primitives (`AtmosphericAura`, `PaintedBlossomCluster`, `PaintedLotus2D`, `HoiAnLantern2D`, and `HolidayParticleLayer`) |
-| `HolidayDevPreviewBar.jsx` | Compact floating preview switcher (`import.meta.env.DEV` only, web only) for stepping through `Auto`, `Mặc định`, and all 7 major holidays |
 | `scenes/DefaultBackgroundScene.jsx` | Default Corporate EdTech 3D architectural backdrop planes when no holiday is active |
 | `scenes/HalloweenScene.jsx` | Halloween (`31/10`) 2K HD background (`/holidays/halloween-bg.webp` + glowing pumpkin-lantern halos & rolling ground mist) |
 | `scenes/ChristmasScene.jsx` | Noel / Giáng Sinh (`24–25/12`) 2K HD background (`/holidays/christmas-bg.webp` + twinkling fairy-light halos) |

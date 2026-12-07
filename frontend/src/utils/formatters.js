@@ -11,6 +11,35 @@ export function formatPercent(value) {
   return formatNumber(value, { suffix: '%' });
 }
 
+/**
+ * Compact count that truncates, never rounds up.
+ * 999_999 → "999.9K", not "1M".
+ */
+export function formatCompact(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return '—';
+  }
+  const numeric = Number(value);
+  const sign = numeric < 0 ? '-' : '';
+  const abs = Math.abs(numeric);
+  if (abs < 1000) {
+    return `${sign}${Math.floor(abs)}`;
+  }
+  const units = [
+    { size: 1_000_000_000, suffix: 'B' },
+    { size: 1_000_000, suffix: 'M' },
+    { size: 1_000, suffix: 'K' },
+  ];
+  for (const { size, suffix } of units) {
+    if (abs >= size) {
+      const truncated = Math.floor((abs / size) * 10) / 10;
+      const text = Number.isInteger(truncated) ? String(truncated) : truncated.toFixed(1);
+      return `${sign}${text}${suffix}`;
+    }
+  }
+  return `${sign}${Math.floor(abs)}`;
+}
+
 export function formatText(value) {
   if (value === null || value === undefined) {
     return 'Data not found';

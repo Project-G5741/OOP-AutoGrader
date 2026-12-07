@@ -20,9 +20,8 @@ Grading dashboard widgets used by `LecturerDashboard.jsx`.
 
 | `DashboardSection.jsx` | Borderless grading overview section wrapper (`flex-1` compatible) with Corporate Navy title bar; child panels render single-level stage cards directly |
 
-| `OverviewPanel.jsx` | Clickable `StageCard3D` summary KPI cards with Phosphor Duotone wells & `AnimatedCounter`; **View list** opens `OverviewDetailDialog` |
+| `OverviewPanel.jsx` | Wordless KPI tiles: label, monochrome well, final number, one-word baseline, optional 3 px tick bar; warm colour only on the problem; click opens `OverviewDetailDialog` |
 | `OverviewDetailDialog.jsx` | Dialog for the four overview cards: enrolled students, at-risk students (Score total under 50), labs, and qualifying scores behind the average |
-| `LecturerOverviewCard.jsx` | `StageCard3D` summary stat card primitive |
 
 | `SubmissionTable.jsx` | Single-card lab submitter roster / challenge submission table with flush 4-column `RosterSummaryBar` strip (`Submitted`, `Enrolled`, `Completion`, `Plagiarism`) |
 | `GradeDistributionChart.jsx` | Framer Motion animated horizontal bar chart for lab overview grade distribution |
@@ -49,7 +48,6 @@ Grading dashboard widgets used by `LecturerDashboard.jsx`.
 
 | `exportRoster.js` | Shared export helpers for roster, challenge breakdown, and grade overview |
 
-| `UploadPanel.jsx` | Static placeholder — **not imported anywhere** |
 
 | `structure/ClassDetailPanel.jsx` | Class Definition editor: members plus optional Extends/Implements pair (shared inheritance/realization row); Outer class stays for nested identity. Field/method names, datatypes/return types, and method/constructor parameter names/datatypes use ordered alias lists; the first entry is primary and at least one entry is retained. Field rows put name / type / scope on the first line and **static** / **final** on a second line (non-ENUM). ENUM classes edit constants by name only (type and scope stay empty) |
 | `structure/AliasListBox.jsx` | Shared alias select: editable field for the selected entry; chevron opens a list of all aliases with **Add name/datatype** as the last option; **Primary** promotes the selected entry; trash removes when more than one exists |
@@ -171,7 +169,6 @@ User management and submission management are separate pages (`UserManagement`, 
 
 - Challenge export merges incorrect Java methods and incorrect MMD attributes/relations (`Source`, `Item Type`, `Incorrect Item`, `Error` columns); title `Incorrect breakdown — {studentName}`
 
-- `UploadPanel.jsx` is dead code; Bulk Grading uses `BulkGradingPanel` + `POST .../bulk-grade` instead
 
 
 

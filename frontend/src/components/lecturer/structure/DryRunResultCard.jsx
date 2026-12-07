@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronUp, Circle, Loader2, XCircle } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export function dryRunSummaryText(result) {
   if (!result) return '';
@@ -9,19 +9,6 @@ export function dryRunSummaryText(result) {
   if (failed > 0) return `${failed} assertion${failed === 1 ? '' : 's'} failed`;
   if (assertions.length > 0) return 'All assertions passed';
   return result.result === 'PASS' ? 'Passed' : 'Failed';
-}
-
-export function DryRunStatusIcon({ result, running }) {
-  if (running) {
-    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" aria-hidden />;
-  }
-  if (!result) {
-    return <Circle className="h-3.5 w-3.5 shrink-0 text-foreground-disabled" aria-hidden />;
-  }
-  if (result.result === 'PASS') {
-    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden />;
-  }
-  return <XCircle className="h-3.5 w-3.5 shrink-0 text-error" aria-hidden />;
 }
 
 export function DryRunResultCard({ result }) {

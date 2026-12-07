@@ -6,7 +6,6 @@ const MISSING_CONSTRUCTOR = 'Missing constructor name or parameters';
 const WRONG_CONSTRUCTOR = 'Wrong constructor name or parameters';
 const MISSING_METHOD = 'Missing method name or return type';
 const WRONG_METHOD = 'Wrong method name or return type';
-const WRONG_SCOPE = 'Missing or wrong scope or modifier';
 const PLACEHOLDER = '—';
 
 const MMD_MISSING_BY_TYPE = {

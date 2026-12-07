@@ -16,16 +16,6 @@ export const STATUS_STYLES = {
 export const SUCCESS_ACTION_BUTTON =
   'bg-success text-white hover:bg-success-hover dark:bg-success-bg dark:text-success-text dark:hover:bg-success-panel dark:border dark:border-success/40';
 
-export const STATUS_DOT = {
-  correct: 'bg-success',
-  incorrect: 'bg-error',
-  pending: 'bg-warning',
-  selected: 'bg-primary',
-  info: 'bg-info',
-  completed: 'bg-secondary',
-  neutral: 'bg-foreground-muted',
-};
-
 export function statusClasses(status) {
   return STATUS_STYLES[status] ?? STATUS_STYLES.neutral;
 }
@@ -64,20 +54,6 @@ export function deadlineCountdownBadge(daysLeft) {
   return null;
 }
 
-/** Chip styling for student lab deadline urgency (API urgencyState: OK|WARNING|URGENT|EXPIRED|NONE). */
-export const LAB_URGENCY_CHIP = {
-  OK: 'border-border bg-surface hover:bg-surface-secondary',
-  WARNING: 'border-warning bg-warning-bg/40 hover:bg-warning-bg/60',
-  URGENT: 'border-error bg-error-bg/40 hover:bg-error-bg/60',
-  EXPIRED: 'border-border bg-surface-secondary text-foreground-muted opacity-90',
-  NONE: 'border-border bg-surface hover:bg-surface-secondary',
-};
-
-export function labUrgencyChipClasses(urgencyState, selected) {
-  const base = LAB_URGENCY_CHIP[urgencyState] ?? LAB_URGENCY_CHIP.NONE;
-  return selected ? `${base} ring-2 ring-primary ring-offset-1 ring-offset-background` : base;
-}
-
 export function formatLabDeadlineMeta(lab, { withUrgencyHint = true, now = new Date() } = {}) {
   if (!lab?.deadlineDate) return 'No deadline';
   const date = String(lab.deadlineDate).slice(0, 10);
@@ -86,18 +62,4 @@ export function formatLabDeadlineMeta(lab, { withUrgencyHint = true, now = new D
   if (days === 1) return `due ${date} · 1 day left`;
   if (days === 2 || days === 3) return `due ${date} · ${days} days left`;
   return `due ${date}`;
-}
-
-/** Border/background for lab compose select from urgencyState. */
-export function labUrgencySelectClasses(urgencyState) {
-  switch (urgencyState) {
-    case 'WARNING':
-      return 'border-warning bg-warning-bg/20 focus:border-warning';
-    case 'URGENT':
-      return 'border-error bg-error-bg/20 focus:border-error';
-    case 'EXPIRED':
-      return 'border-border bg-surface-secondary text-foreground-muted';
-    default:
-      return 'border-border bg-surface-secondary focus:border-primary';
-  }
 }

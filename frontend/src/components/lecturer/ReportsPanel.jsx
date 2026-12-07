@@ -2,11 +2,17 @@ import { ArrowUpRight } from 'lucide-react';
 import { ChartBar, TrendUp, WarningDiamond, Sparkle } from '@phosphor-icons/react';
 import { formatNumber, formatPercent, formatText, hasItems } from '../../utils/formatters';
 import { EmptyState, StageCard3D, StaggerGroup, StaggerItem } from '../ui/MotionPrimitives';
+import KpiTickBar from '../ui/KpiTickBar';
 
 export default function ReportsPanel({ reportData }) {
   const data = reportData ?? {};
   const aiSummary = data.aiSummary ?? {};
   const recommendedResources = aiSummary.recommendedResources ?? [];
+  const overall = data.overallAverage;
+  const lowestScore = data.lowestAverageScore;
+  const overallProblem = typeof overall === 'number' && overall < 50;
+  const lowestProblem = typeof lowestScore === 'number' && lowestScore < 50;
+  const lowestLabName = data.lowestAverageLab;
 
   return (
     <StaggerGroup className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
@@ -14,39 +20,47 @@ export default function ReportsPanel({ reportData }) {
         <StaggerItem>
           <StageCard3D maxTilt={2.5} hoverLift={-2} className="p-6">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground-secondary">
-                  Analytics summary
-                </p>
-                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-foreground">Lecturer reports</h3>
-              </div>
-              <div className="rounded-xl bg-navy-light p-2.5 text-navy dark:text-foreground">
-                <ChartBar weight="duotone" className="h-6 w-6" aria-hidden="true" />
+              <h3 className="text-xl font-bold tracking-tight text-foreground">Lecturer reports</h3>
+              <div className="rounded-lg bg-surface-secondary p-2.5 text-foreground-secondary">
+                <ChartBar weight="duotone" className="h-5 w-5" aria-hidden="true" />
               </div>
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-surface-secondary/80 p-3.5">
+              <div className="rounded-xl bg-surface-secondary/80 p-3.5" title="Official-lab average · pass line 50">
                 <p className="text-xs font-medium text-foreground-muted">Overall average</p>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                  {formatPercent(data.overallAverage)}
+                <p className={`mt-1.5 text-xl font-medium tabular-nums sm:text-2xl ${
+                  overallProblem ? 'text-warning-text' : 'text-foreground'
+                }`}
+                >
+                  {formatPercent(overall)}
                 </p>
+                <p className="mt-1 text-xs text-foreground-muted">of 100</p>
+                <KpiTickBar value={overall} max={100} problem={overallProblem} label="Overall average" />
               </div>
-              <div className="rounded-xl bg-surface-secondary/80 p-3.5">
+              <div
+                className="rounded-xl bg-surface-secondary/80 p-3.5"
+                title="Lab with the lowest average"
+              >
                 <p className="text-xs font-medium text-foreground-muted">Lowest average lab</p>
-                <p className="mt-1.5 text-xl font-bold text-foreground sm:text-2xl">
-                  {formatText(data.lowestAverageLab)}
+                <p className="mt-1.5 text-xl font-medium text-foreground sm:text-2xl">
+                  {formatText(lowestLabName)}
                 </p>
               </div>
-              <div className="rounded-xl bg-surface-secondary/80 p-3.5">
+              <div className="rounded-xl bg-surface-secondary/80 p-3.5" title="Lowest lab average · pass line 50">
                 <p className="text-xs font-medium text-foreground-muted">Lowest average score</p>
-                <p className="mt-1.5 text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                  {formatPercent(data.lowestAverageScore)}
+                <p className={`mt-1.5 text-xl font-medium tabular-nums sm:text-2xl ${
+                  lowestProblem ? 'text-warning-text' : 'text-foreground'
+                }`}
+                >
+                  {formatPercent(lowestScore)}
                 </p>
+                <p className="mt-1 text-xs text-foreground-muted">of 100</p>
+                <KpiTickBar value={lowestScore} max={100} problem={lowestProblem} label="Lowest average score" />
               </div>
               <div className="rounded-xl bg-surface-secondary/80 p-3.5">
                 <p className="text-xs font-medium text-foreground-muted">Most difficult topic</p>
-                <p className="mt-1.5 text-xl font-bold text-foreground sm:text-2xl">
+                <p className="mt-1.5 text-xl font-medium text-foreground sm:text-2xl">
                   {formatText(data.mostDifficultTopic)}
                 </p>
               </div>
@@ -57,41 +71,45 @@ export default function ReportsPanel({ reportData }) {
         <StaggerItem>
           <StageCard3D maxTilt={2.5} hoverLift={-2} className="p-6">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground-secondary">
-                  Lab performance trend
-                </p>
-                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-foreground">Average scores by lab</h3>
-              </div>
-              <div className="rounded-xl bg-success-bg p-2.5 text-success-text">
-                <TrendUp weight="duotone" className="h-6 w-6" aria-hidden="true" />
+              <h3 className="text-xl font-bold tracking-tight text-foreground">Average scores by lab</h3>
+              <div className="rounded-lg bg-surface-secondary p-2.5 text-foreground-secondary">
+                <TrendUp weight="duotone" className="h-5 w-5" aria-hidden="true" />
               </div>
             </div>
 
             <div className="mt-6 space-y-1">
               {hasItems(data.labTrend) ? (
                 data.labTrend.map((item) => {
-                  const pct = Math.max(0, Math.min(100, Number(item.averageScore) || 0));
+                  const pct = Number(item.averageScore);
+                  const isLowest = lowestLabName != null
+                    && String(item.labName) === String(lowestLabName);
+                  const problem = (typeof pct === 'number' && pct < 50) || isLowest;
                   return (
-                    <div key={item.labId ?? item.labName} className="border-t border-border-subtle py-3 first:border-t-0">
+                    <div
+                      key={item.labId ?? item.labName}
+                      className="border-t border-border-subtle py-3 first:border-t-0"
+                      title={`${formatNumber(item.submissionCount)} submissions`}
+                    >
                       <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground">{formatText(item.labName)}</p>
-                          <p className="text-xs text-foreground-secondary">
-                            {formatNumber(item.submissionCount)} submissions
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-lg font-bold tabular-nums text-foreground">{formatPercent(item.averageScore)}</p>
-                          <p className="text-xs text-foreground-secondary">Average score</p>
-                        </div>
+                        <p className={`min-w-0 truncate text-sm font-medium ${
+                          problem ? 'text-warning-text' : 'text-foreground'
+                        }`}
+                        >
+                          {formatText(item.labName)}
+                        </p>
+                        <p className={`text-lg font-medium tabular-nums ${
+                          problem ? 'text-warning-text' : 'text-foreground'
+                        }`}
+                        >
+                          {formatPercent(item.averageScore)}
+                        </p>
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
-                        <div
-                          className="h-full rounded-full bg-secondary transition-[width] duration-300"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                      <KpiTickBar
+                        value={item.averageScore}
+                        max={100}
+                        problem={problem}
+                        label={item.labName}
+                      />
                     </div>
                   );
                 })
@@ -107,14 +125,14 @@ export default function ReportsPanel({ reportData }) {
         <StaggerItem>
           <StageCard3D maxTilt={2.5} hoverLift={-2} className="p-6">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground-secondary">
-                  At-risk measures
-                </p>
-                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-foreground">Labs & students</h3>
-              </div>
-              <div className="rounded-xl bg-error-bg p-2.5 text-error-text">
-                <WarningDiamond weight="duotone" className="h-6 w-6" aria-hidden="true" />
+              <h3 className="text-xl font-bold tracking-tight text-foreground">Labs & students</h3>
+              <div className={`rounded-lg p-2.5 ${
+                hasItems(data.atRiskLabs) || hasItems(data.atRiskStudents)
+                  ? 'bg-warning-bg text-warning-text'
+                  : 'bg-surface-secondary text-foreground-secondary'
+              }`}
+              >
+                <WarningDiamond weight="duotone" className="h-5 w-5" aria-hidden="true" />
               </div>
             </div>
 
@@ -124,14 +142,17 @@ export default function ReportsPanel({ reportData }) {
                 {hasItems(data.atRiskLabs) ? (
                   <div className="mt-2 space-y-2.5">
                     {data.atRiskLabs.map((lab) => (
-                      <div key={lab.labId ?? lab.labName} className="border-l-2 border-error pl-3 py-0.5">
-                        <p className="text-sm font-semibold text-foreground">{formatText(lab.labName)}</p>
-                        <p className="text-xs text-foreground-secondary">{formatText(lab.reason)}</p>
+                      <div
+                        key={lab.labId ?? lab.labName}
+                        className="border-l-2 border-warning pl-3 py-0.5"
+                        title={formatText(lab.reason)}
+                      >
+                        <p className="text-sm font-medium text-warning-text">{formatText(lab.labName)}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <EmptyState compact title="No at-risk labs" description="All labs are currently performing within target range." />
+                  <EmptyState compact title="No at-risk labs" />
                 )}
               </div>
 
@@ -140,16 +161,20 @@ export default function ReportsPanel({ reportData }) {
                 {hasItems(data.atRiskStudents) ? (
                   <div className="mt-2 space-y-2.5">
                     {data.atRiskStudents.map((student) => (
-                      <div key={student.studentId ?? student.studentName} className="border-l-2 border-gold pl-3 py-0.5">
-                        <p className="text-sm font-semibold text-foreground">{formatText(student.studentName)}</p>
-                        <p className="text-xs tabular-nums text-foreground-secondary">
-                          Current average: {formatPercent(student.currentAverage)}
+                      <div
+                        key={student.studentId ?? student.studentName}
+                        className="border-l-2 border-warning pl-3 py-0.5"
+                        title={`Average ${formatPercent(student.currentAverage)}`}
+                      >
+                        <p className="text-sm font-medium text-foreground">{formatText(student.studentName)}</p>
+                        <p className="text-xs tabular-nums text-foreground-muted">
+                          {formatPercent(student.currentAverage)}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <EmptyState compact title="No at-risk students" description="No students currently flagged below threshold." />
+                  <EmptyState compact title="No at-risk students" />
                 )}
               </div>
             </div>
@@ -159,19 +184,16 @@ export default function ReportsPanel({ reportData }) {
         <StaggerItem>
           <StageCard3D maxTilt={2.5} hoverLift={-2} className="p-6">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground-secondary">
-                  AI assistance
-                </p>
-                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-foreground">Recommendations</h3>
-              </div>
-              <div className="rounded-xl bg-accent-purple-light p-2.5 text-accent-purple-text">
-                <Sparkle weight="duotone" className="h-6 w-6" aria-hidden="true" />
+              <h3 className="text-xl font-bold tracking-tight text-foreground">Recommendations</h3>
+              <div className="rounded-lg bg-surface-secondary p-2.5 text-foreground-secondary">
+                <Sparkle weight="duotone" className="h-5 w-5" aria-hidden="true" />
               </div>
             </div>
 
             <div className="mt-5 space-y-3">
-              <p className="text-sm leading-relaxed text-foreground-secondary">{formatText(aiSummary.details)}</p>
+              {aiSummary.details ? (
+                <p className="text-sm leading-relaxed text-foreground-secondary">{formatText(aiSummary.details)}</p>
+              ) : null}
               {hasItems(recommendedResources) ? (
                 <div className="divide-y divide-border-subtle border-t border-border-subtle">
                   {recommendedResources.map((resource) => (
@@ -188,7 +210,7 @@ export default function ReportsPanel({ reportData }) {
                   ))}
                 </div>
               ) : (
-                <EmptyState compact title="No recommendations yet" description="Teaching suggestions will generate after grading data accumulates." />
+                <EmptyState compact title="No recommendations yet" />
               )}
             </div>
           </StageCard3D>

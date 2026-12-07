@@ -77,7 +77,3 @@ export function getChartPalette(themeId) {
 
 export const chartLight = getChartPalette('light');
 export const chartDark = getChartPalette('dark');
-
-export function tokenKeys() {
-  return Object.keys(theme.light);
-}
