@@ -76,7 +76,8 @@ Default section order:
 
 ## User Preferences
 
-When the user requests a durable behavior change, record it here or in the relevant child AGENTS.md
+- **No Unsolicited Descriptions / Microcopy Clutter:** Do not write boilerplate subtitle descriptions, explanatory policy paragraphs, or unrequested helper text in modals, cards, or inputs (e.g. `Import API key · token management`, `Your key is stored encrypted on the server...`, `Alerts at 50% and 80%...`) unless explicitly requested by the user. Keep UI clean, minimal, and self-evident.
+- **Double-Click Row to Edit:** Editable table and list rows must open their edit/manage view on double-click, ignoring double-clicks on nested interactive controls.
 
 ## Child DOX Index
 
@@ -118,10 +119,20 @@ When the user requests a durable behavior change, record it here or in the relev
 | `docs/sql/2026-11-12-submission-pillar-scores.sql` | Operator-run: `lab_submission` and `submission_challenge_result` MMD / Declaration / Operational percentages. Startup migrator applies the same columns on PostgreSQL |
 | `docs/sql/2026-11-14-gacha-tickets.sql` | Operator-run: `student_daily_streak` gacha ticket balance, today's mission-ticket counter, and the one-time 100-ticket launch gift flag. Startup migrator applies the same columns on PostgreSQL |
 | `docs/sql/2026-11-14-gacha-crystals.sql` | Operator-run: `student_daily_streak.crystals` balance. Startup migrator applies the same column on PostgreSQL. Shop exchange pays 4000 points per crystal |
+| `docs/sql/2026-11-20-gacha-rate-config.sql` | Operator-run: `gacha_rate_config` singleton + `gacha_pity_count`, `crystal_sourced_points` on streak. Migrator `GachaRateConfigSchemaMigrator` |
+| `docs/sql/2026-11-24-holiday-schedule-config.sql` | Operator-run: `holiday_schedule_config` singleton for Admin early holiday activation. Migrator `HolidayScheduleConfigSchemaMigrator` |
+| `docs/sql/2026-11-24-egg-smash-pity.sql` | Operator-run: `student_daily_streak.egg_smash_pity` (hidden Crystal Egg Smash pity). Migrator `EggSmashSchemaMigrator` |
+| `docs/sql/2026-11-24-admin-drop-rate-config.sql` | Operator-run: `gacha_rate_config.point_crystal_rate` + `egg_smash_rate_config` singleton for Admin Gacha & Egg Smash drop-rate tuning. Migrators `GachaRateConfigSchemaMigrator`, `EggSmashRateConfigSchemaMigrator` |
 | `docs/sql/2026-11-14-mascot-practice-token.sql` | Operator-run: `student_mascot_practice_token` (one live desktop mascot-read JWT per student). Startup migrator applies the same table on PostgreSQL |
 | `docs/sql/2026-11-15-student-notification-read.sql` | Operator-run: `student_notification_read` (durable web student bell read-receipt keys). Startup migrator `StudentNotificationReadSchemaMigrator` applies the same table on PostgreSQL |
 | `docs/sql/2026-11-15-student-notification-dismiss.sql` | Operator-run: `student_notification_dismiss` (durable web student bell forever-hide keys). Startup migrator `StudentNotificationDismissSchemaMigrator` applies the same table on PostgreSQL |
+| `docs/sql/2026-11-30-remove-ai-learning-assistant.sql` | Operator-run: drop `ai_feedback_cache`, `ai_student_credential`, and `lab.ai_enabled` (student AI Learning Assistant removed). Startup migrator `AiLearningAssistantRemovalSchemaMigrator` applies the same statements on PostgreSQL |
+| `docs/sql/2026-11-25-remove-mascot-goat.sql` | Operator-run: remove retired exclusive mascot `goat` (and legacy `gigi`) from `student_mascot_purchase` and reset `student_daily_streak.equipped_mascot` to `fox`. Startup migrator `StudentStreakSchemaMigrator` applies the same cleanup on PostgreSQL |
+| `docs/sql/2026-11-26-mascot-ownership-backfill.sql` | Operator-run: canonicalize hyphenated/mixed-case mascot ids in `student_daily_streak`/`student_mascot_purchase` and backfill any currently equipped non-starter mascot missing from `student_mascot_purchase`. Startup migrator `StudentStreakSchemaMigrator` applies the same statements on PostgreSQL |
+| `docs/sql/2026-11-25-oop-blitz.sql` | Operator-run: `student_oop_blitz_session` + indexes (OOP Blitz quiz/bug-hunter sessions). Startup migrator `OopBlitzSchemaMigrator` applies the same DDL on PostgreSQL |
+| `docs/sql/2026-11-25-oop-blitz-questions.sql` | Operator-run: `oop_blitz_question` + index (lecturer/Admin custom OOP Blitz question bank). Startup migrator `OopBlitzSchemaMigrator` applies the same DDL on PostgreSQL |
 | `docs/MASCOT_GENERATION_GUIDE.md` | Interactive 2.5D Mascot Sprite Sheet design guide: math, AI prompts, computer vision pipeline, specs, and Definition of Done |
+| `docs/design/DESIGN_SYSTEM_SKILL.md` | Official UI/UX Design System Skill: Swiss Modernism 2.0, 60-30-10 color theory, 6 themes, dropboxes, layouts, components, WCAG AA |
 
 ### Project facts
 

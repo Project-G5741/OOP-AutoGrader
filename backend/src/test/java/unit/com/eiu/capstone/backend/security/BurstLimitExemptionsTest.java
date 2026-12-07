@@ -52,6 +52,19 @@ class BurstLimitExemptionsTest {
     }
 
     @Test
+    void streakPetPost_isExempt() {
+        assertTrue(BurstLimitExemptions.isExempt("/api/students/streak/pet", "POST"));
+        assertFalse(BurstLimitExemptions.isExempt("/api/students/streak/pet", "GET"));
+    }
+
+    @Test
+    void oopBlitzAnswerPost_isExempt_whileStartIsNot() {
+        assertTrue(BurstLimitExemptions.isExempt("/api/students/oop-blitz/answer", "POST"));
+        assertFalse(BurstLimitExemptions.isExempt("/api/students/oop-blitz/answer", "GET"));
+        assertFalse(BurstLimitExemptions.isExempt("/api/students/oop-blitz/start", "POST"));
+    }
+
+    @Test
     void ordinaryUpload_isNotExempt() {
         assertFalse(BurstLimitExemptions.isExempt("/api/submissions/upload", "POST"));
     }

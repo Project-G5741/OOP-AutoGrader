@@ -445,8 +445,6 @@ When the challenge has operational testcases, this tab lists **Example Testcases
 
 The left sidebar shows a **score chip** next to each challenge name after you have uploaded in this session. This reflects your current-session grade, not the all-time best.
 
----
-
 ### 3.3 History — Past Submissions
 
 Click **History** in the header (or navigate to `/student-history`) to view all your past submissions.

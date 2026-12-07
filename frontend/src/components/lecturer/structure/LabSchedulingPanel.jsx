@@ -102,7 +102,7 @@ export default function LabSchedulingPanel({
         <section className={`flex min-h-0 flex-col gap-5 lg:border-r lg:border-border lg:pr-5 ${compact ? '' : 'lg:pr-6'}`}>
           <div className="shrink-0 space-y-3">
             <SectionHeader icon={AccessIcon} title="Student access" />
-            <div className="rounded-xl border border-border bg-surface-secondary/40 p-5">
+            <div className="rounded-xl border border-border bg-surface-secondary/40 p-5 space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <p className="text-sm font-medium text-foreground">Visible to students</p>
                 <Switch

@@ -189,8 +189,7 @@ class LabCloneServiceTest {
                 LocalDate.of(2025, 6, 1),
                 false,
                 LocalDate.of(2025, 1, 1),
-                "Practice",
-                List.of(new ChallengeStructureDTO(
+                "Practice", List.of(new ChallengeStructureDTO(
                         challengeId,
                         "Challenge 1",
                         1,

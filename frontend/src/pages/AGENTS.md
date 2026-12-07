@@ -9,14 +9,15 @@ Screen-level containers: authentication, role dashboards, and in-dashboard secti
 | File | Role |
 |---|---|
 | `Login.jsx` | Thin wrapper → `LoginUI.jsx` |
-| `LoginUI.jsx` | Balanced 50/50 unified two-column Corporate EdTech card (left borderless tint hero pane with `oop-stage.json` Lottie + 3 feature pills; right form pane with `AppLogo`, IRN + password, Google OAuth, forgot-password entry; zero nested borders, zero gradients) |
+| `LoginUI.jsx` | Balanced 50/50 unified two-column Corporate EdTech card (left borderless tint hero pane with `oop-stage.json` Lottie + 3 feature pills; right form pane with `AppLogo`, IRN + password, Google OAuth, forgot-password entry; zero nested borders, zero gradients). On Web during an active major holiday, `LoginUI` renders holiday-specific kicker badge, pop-up corner ornaments (`LoginCardHolidayDecor`), logo accessory (`LogoHolidayAccessory`), and Login-scoped accent tokens while `SessionHolidayEffects` runs ambient animations across the session |
 | `ForgotPasswordUI.jsx` | Request reset link by school email |
 | `ResetPasswordUI.jsx` | Set new password from `?resetToken=` query param |
 | `FirstTimeSetupUI.jsx` | New Google user: set IRN + password via `/api/auth/google/upsert`. Set Password uses `PasswordStrengthField` (strength meter + rule checks); submit still follows `getFirstTimeSetupErrors` (6–100 characters) |
 | `LecturerDashboard.jsx` | Lecturer shell: `activeNav` section switching |
 | `Reports.jsx` | Lecturer reports page (`/api/analytics/dashboard`; borderless header + `ReportsPanel` `StageCard3D` grid) |
 | `FeedbackInbox.jsx` | Lecturer Feedback inbox with flat segmented filter & left-accent student reply callout (not analytics Reports) |
-| `StudentDashboard.jsx` | Student shell: `NavBar` (Home, History, Ranking) with web **Practice folder** download on the bar’s trailing edge; lab sidebar, upload, stats; Operation Test when OT applies. Web: header Gacha button and points open the cosmic summon modal and mascot shop; equipped [page-mascot](https://koboyo.com/page-mascot) (`GET /api/students/streak` `equipped` wins; `localStorage` `oop_student_equipped_mascot` only caches that value and a refresh does not POST equip); `GET /api/students/mascots/list` on mount unions owned ids into `oop_student_owned_mascots` for gacha anti-dupe. Header speech: pet lines come from `StudentFoxMascot` using the painted `mascotId`; score lines are `{ text, type, mascotId }` from `equippedMascotRef`. Avatar menu **Copy Mascot Code** / **New Mascot Code** mint a one-import mascot-only token. Desktop: paints equipped mascot from `GET /api/desktop/mascot/snapshot` (fox until imported); header **Import mascot** pastes that code; no flame, points, shop, or streak APIs |
+| `BlitzQuestionBank.jsx` | Lecturer/Admin OOP Blitz question bank manager: procedural pool stats (`15,000+` variants), custom CRUD (`BUG` line picker / 4-choice editor), active toggle, and bulk JSON import (`POST /api/lecturer/oop-blitz/questions/import`) |
+| `StudentDashboard.jsx` | Student shell: `NavBar` (Home, History, Ranking) with web **Practice folder** download on the bar’s trailing edge; lab sidebar, upload, stats; Operation Test when OT applies. Web: header Blitz pill opens `OopBlitzModal` (learns-to-unlock 1–3 rewarded runs/day + unlimited `0`-pt Practice), Gacha button and points open the cosmic summon modal and mascot shop; equipped [page-mascot](https://koboyo.com/page-mascot) (`GET /api/students/streak` `equipped` wins; legacy gacha `localStorage` keys are purged on load; when an owned Mythic `canMove` mascot is equipped, `MythicScreenPetOverlay` roams the viewport unless pinned to the header); `GET /api/students/mascots/list` on mount loads owned ids into memory for gacha anti-dupe. Header speech: pet lines come from `StudentFoxMascot` using the painted `mascotId`; score lines are `{ text, type, mascotId }` from `equippedMascotRef`. Avatar menu **Copy Mascot Code** / **New Mascot Code** mint a one-import mascot-only token. Desktop: paints equipped mascot from `GET /api/desktop/mascot/snapshot` (fox until imported); header **Import mascot** pastes that code; no flame, points, shop, OOP Blitz, or streak APIs |
 | `StudentRankingPage.jsx` | Student Ranking board (`GET /api/students/ranking/current`; renders single-level `RankingBoard` card directly) |
 | `StudentHistory.jsx` | Thin wrapper → `StudentHistoryPage.jsx` |
 | `NoAccessPage.jsx` | Signed-in landing for gated API 403 (`StageCard3D` + `empty-orbit.json` Lottie) |
@@ -25,6 +26,9 @@ Screen-level containers: authentication, role dashboards, and in-dashboard secti
 | `UserManagement.jsx` | User CRUD (live API) |
 | `TermManagement.jsx` | Lecturer term year create, optional copy labs from current quarter, sync labs into selected quarter (from all other quarters), current-term flag, student enrollment, Excel import, email current-quarter roster |
 | `SubmissionManagement.jsx` | Solution/lab structure + operational testcase authoring (`SolutionManagement.jsx` → `/api/lecturer/labs`; Copy lab from previous current quarter) |
+| `HolidayManagement.jsx` | **Admin**-only **Holidays** nav tab (`/lecturer-holidays`): early holiday activation (`Bật sớm ngay` or custom `earlyStartDate` → `endDate` via `DatePicker`) with automatic expiration once `todayIso > endDate` |
+| `GachaManagement.jsx` | **Admin**-only **Gacha** nav tab (`/lecturer-gacha`): unified Gacha command center merging **Players & Inventory** (crystals, roll tickets, points, `Crystal Wheel` / `Egg Smash` pity editors, single/bulk currency + pet distribution, and full per-user pet CRUD) with **Drop Rates & Pity** (`DropRateManagement.jsx`, reachable directly via `?tab=rates`) |
+| `DropRateManagement.jsx` | Sub-panel inside `GachaManagement.jsx`: configure and reset item drop rates & pity thresholds for `Crystal Wheel` (Gacha) and `Egg Smash` |
 
 ## Local Contracts
 
@@ -43,6 +47,9 @@ Screen-level containers: authentication, role dashboards, and in-dashboard secti
 | `/lecturer-report` | LECTURER or ADMIN | Reports |
 | `/lecturer-feedback` | LECTURER or ADMIN | Feedback inbox |
 | `/lecturer-ranking` | LECTURER or ADMIN | Weekly ranking board |
+| `/lecturer-blitz-bank` | LECTURER or ADMIN | OOP Blitz custom question bank & procedural stats |
+| `/lecturer-holidays` | ADMIN | Holiday early activation & auto-expiration schedule |
+| `/lecturer-gacha` | ADMIN | Unified Gacha management (`Players & Inventory` + `Drop Rates & Pity`; `/lecturer-drop-rates` and `/lecturer-pets` redirect here) |
 | `/student-dashboard` | STUDENT or ADMIN | Student main. Admin requests `GET /api/labs/list?scope=student` (student-visible labs, no saved stats, no enrollment row) |
 | `/student-history` | STUDENT or ADMIN | Student history |
 | `/student-ranking` | STUDENT or ADMIN | Weekly ranking board (web only; empty rows when out of term) |
@@ -67,6 +74,9 @@ Dual-role users and Admin land on `/lecturer-dashboard` after login; student rou
 | `projects` | `SolutionManagement` | First paint: `GET /api/lecturer/bootstrap/solution` (lookups + labs + default structure); loading copy **Loading data...** |
 | `reports` | `Reports.jsx` | First paint: `GET /api/lecturer/bootstrap/reports` (fresh analytics; at-risk labs deduped per lab) |
 | `feedback` | `FeedbackInbox.jsx` | `GET /api/lecturer/feedback/list`; detail/status/files/reply on select; `DELETE /{id}` for Resolved (soft-archive if reply) |
+| `blitzBank` | `BlitzQuestionBank.jsx` | `GET /api/lecturer/oop-blitz/questions`, `POST`, `PUT /{id}`, `PATCH /{id}/active`, `DELETE /{id}`, `POST /import` |
+| `holidays` | `HolidayManagement.jsx` (**Admin** only) | `GET /api/auth/holiday-config`, `PUT /api/lecturer/holiday-config` + `localStorage` sync |
+| `gacha` | `GachaManagement.jsx` (**Admin** only) | `Players & Inventory`: `GET /api/lecturer/admin-mascots/users`, `PUT /api/lecturer/admin-mascots/users/{userId}/resources`, `POST /api/lecturer/admin-mascots/users/{userId}/pets`, `POST /api/lecturer/admin-mascots/bulk-grant`, `PUT /api/lecturer/admin-mascots/users/{userId}/pets/{mascotId}`, `PUT /api/lecturer/admin-mascots/users/{userId}/equipped`, `DELETE /api/lecturer/admin-mascots/users/{userId}/pets/{mascotId}`. `Drop Rates & Pity` (`?tab=rates` → `DropRateManagement.jsx`): `GET /api/lecturer/drop-rates/config`, `PUT /api/lecturer/drop-rates/gacha`, `POST /api/lecturer/drop-rates/gacha/reset`, `PUT /api/lecturer/drop-rates/egg-smash`, `POST /api/lecturer/drop-rates/egg-smash/reset` |
 
 Tab bootstrap: `frontend/src/utils/lecturerBootstrapStore.js` — `{ fresh: true }` on each tab open (survives route remount; in-flight dedupe only). No idle/hover prefetch.
 
@@ -117,11 +127,29 @@ Shared: `home` (logo), `history`, `ranking`, `changePassword` (opens `ChangePass
 | `POST /api/desktop/mascot/sync` | `DesktopMascotImport.jsx` — body `{ token }` |
 | `GET /api/students/mascots/list` | `MascotShop.jsx` |
 | `POST /api/students/streak/gacha-spend` | `StudentDashboard.jsx` — body `{ count }` 1–10; spends `gachaTickets` from `GET /api/students/streak` |
+| `POST /api/students/streak/egg-smash` | `EggSmashPanel.jsx` (inside `MascotGachaModal.jsx`) — body `{ picks }` (3 distinct indices `0..8`); spends 1000 points and settles 9-egg Crystal/point outcomes in PostgreSQL |
 | `POST /api/students/streak/crystals/exchange` | `MascotShop.jsx` — body `{ count }` 1–99; spends crystals and adds 4000 points each |
-| `POST /api/students/streak/crystals/grant` | `StudentDashboard.jsx` — body `{ count }` 1–10; credits crystals won from gacha (or a one-time import of a previous browser balance) |
+| `POST /api/students/streak/crystals/grant` | `StudentDashboard.jsx` — body `{ count }` 1–10; credits crystals |
 | `POST /api/students/streak/crystals/spend` | `StudentDashboard.jsx` — body `{ count }` 1–99; spends crystals when a legendary mascot is paid with crystals |
+| `GET /api/students/oop-blitz/status` | `StudentDashboard.jsx`, `OopBlitzModal.jsx` — daily runs, 250-pt cap, today best, and active session info |
+| `POST /api/students/oop-blitz/start` | `OopBlitzModal.jsx` — starts or resumes an 8-question OOP Blitz match (`{ mode }`) |
+| `POST /api/students/oop-blitz/answer` | `OopBlitzModal.jsx` — submits `{ sessionId, questionIndex, selectedIndex }` and returns explanation + next question or summary |
+| `POST /api/students/oop-blitz/abandon` | `OopBlitzModal.jsx` — expires an active OOP Blitz session (`{ sessionId }`) |
+| `GET /api/lecturer/oop-blitz/questions` | `BlitzQuestionBank.jsx` — procedural pool stats + custom DB questions |
+| `POST /api/lecturer/oop-blitz/questions` | `BlitzQuestionBank.jsx` — creates a custom OOP Blitz question |
+| `PUT /api/lecturer/oop-blitz/questions/{id}` | `BlitzQuestionBank.jsx` — updates a custom OOP Blitz question |
+| `PATCH /api/lecturer/oop-blitz/questions/{id}/active` | `BlitzQuestionBank.jsx` — enables/disables a custom question (`{ active }`) |
+| `DELETE /api/lecturer/oop-blitz/questions/{id}` | `BlitzQuestionBank.jsx` — deletes a custom OOP Blitz question |
+| `POST /api/lecturer/oop-blitz/questions/import` | `BlitzQuestionBank.jsx` — bulk JSON import (`<= 500` items) |
 | `POST /api/students/mascots/{id}/purchase` | `MascotShop.jsx` — deducts points and equips in one transaction |
 | `POST /api/students/mascots/{id}/equip` | `MascotShop.jsx` |
+| `GET /api/lecturer/admin-mascots/users` | `GachaManagement.jsx` — batched user wallet, pity, and owned/equipped pet roster |
+| `PUT /api/lecturer/admin-mascots/users/{userId}/resources` | `GachaManagement.jsx` — set user `crystals`, `gachaTickets`, `points`, `gachaPityCount`, and `eggSmashPity` |
+| `POST /api/lecturer/admin-mascots/users/{userId}/pets` | `GachaManagement.jsx` — grant one or more pets to a user |
+| `POST /api/lecturer/admin-mascots/bulk-grant` | `GachaManagement.jsx` — single/bulk currency (`+/-` crystals, tickets, points) and pet distribution |
+| `PUT /api/lecturer/admin-mascots/users/{userId}/pets/{mascotId}` | `GachaManagement.jsx` — swap pet, update `pricePaid`, or toggle equipped |
+| `PUT /api/lecturer/admin-mascots/users/{userId}/equipped` | `GachaManagement.jsx` — equip owned pet or reset to starter `fox` |
+| `DELETE /api/lecturer/admin-mascots/users/{userId}/pets/{mascotId}` | `GachaManagement.jsx` — remove owned pet (resets `equipped_mascot` to `fox` if worn) |
 | `GET /api/lecturer/terms/list` | `TermManagement.jsx` |
 | `GET /api/lecturer/terms/{termId}/roster` | `TermManagement.jsx` — enrolled + available students |
 | `POST /api/lecturer/terms/{termId}/students/import` | `TermManagement.jsx` — body `{ rows: [{ studentCode, email, fullName }] }` parsed from Excel; warning popup + **Show details** uses `notFoundStudents` and `alreadyInTermStudents` |
@@ -147,7 +175,7 @@ Shared: `home` (logo), `history`, `ranking`, `changePassword` (opens `ChangePass
 | `GET /api/analytics/student/{studentId}` | `LecturerDashboard.jsx` (Grading tab row selection) |
 | `PATCH /api/lecturer/labs/{labId}/deadline` | `SolutionManagement.jsx` — **Save deadline** / **Clear deadline** for the selected lab (date picker does not persist until Save) |
 | `PATCH /api/lecturer/labs/{labId}/student-access` | `SolutionManagement.jsx` — **Visible to students** toggle and **Save access** |
-| `PATCH /api/lecturer/labs/{labId}/prefix` | `SolutionManagement.jsx` — layout combobox in `SolutionImportPanel` (scheduling card right column); PATCH when layout changes. Official counts in Score Total; Practice and Midterm stay Score columns and are left out of Total |
+| `PATCH /api/lecturer/labs/{labId}/prefix` | `SolutionManagement.jsx` — layout combobox in `SolutionImportPanel` (scheduling card right column); PATCH when layout changes. Official counts in Score Total; Practice, Midterm, and Final stay Score columns and are left out of Total |
 | `POST /api/lecturer/labs/{labId}/solution-import` | `SolutionManagement.jsx` — multipart solution folder → draft merge by `challengeNumber` (`solutionFolderParse.js`); no persist until **Save Lab Structure**; replaced challenge ids sent as `replacedChallengeIds` on structure PUT (server wipes OT + rebuilds those challenges) |
 | `POST /api/feedback/create` | `FeedbackForm.jsx` (AppShell FAB) |
 | `GET /api/lecturer/feedback/list` | `FeedbackInbox.jsx` |
@@ -176,6 +204,7 @@ Upload (`POST /api/submissions/{labId}/{attemptNumber}/upload`) is called from `
 - Student history: `GET /api/submissions/my-history` and `GET /api/submissions/my-labs` via `StudentHistoryPage.jsx`
 - Term Excel import: `frontend/src/utils/studentImport.js` finds Student ID / IRN / IRD, Email, and optional Fullname columns anywhere in the sheet; Terms drop zone accepts drag/drop or click; `isSpreadsheetFile` lives in that util; import results that skip unknown students keep a **Details** list on the Terms page
 - Lecturer suspend/restore: `POST /api/users/{id}/suspend` and `POST /api/users/{id}/unsuspend` from `UserManagement.jsx` (student-only row action) and `TermManagement.jsx` roster
+- Row double-click edit (`handleRowDoubleClickEdit`): double-clicking a row in `UserTable.jsx` (`UserManagement.jsx`), `GachaManagement.jsx` (player table rows and owned-pet rows in the Manage modal), or `BlitzQuestionBank.jsx` opens its edit/manage state
 
 ## Verification
 

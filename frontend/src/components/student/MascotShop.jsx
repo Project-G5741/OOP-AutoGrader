@@ -12,6 +12,8 @@ import {
   ArrowDown01,
   ArrowDownAZ,
   ArrowUpZA,
+  Hammer,
+  Check,
 } from 'lucide-react';
 import ModalOverlay from '../ui/ModalOverlay';
 import Combobox from '../ui/Combobox';
@@ -20,7 +22,7 @@ import { apiFetch } from '../../utils/apiFetch';
 import { authHeaders } from '../../utils/authHeaders';
 import { friendlyLoadErrorFromResponse, toFriendlyError } from '../../utils/apiError';
 import { formatNumber } from '../../utils/formatters';
-import { mascotArt, STUDENT_MASCOTS, MASCOT_TIERS } from './studentMascots';
+import { mascotArt, listCatalogMascots, mascotOfferVisibleInShop, STUDENT_MASCOTS, MASCOT_TIERS } from './studentMascots';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8002';
 const POINTS_PER_CRYSTAL = 4000;
@@ -32,7 +34,11 @@ const SORT_OPTIONS = [
   { value: 'name-desc', label: 'Name: Z → A', icon: ArrowUpZA },
 ];
 
-function compareShopOffers(a, b, sortBy) {
+export function compareShopOffers(a, b, sortBy) {
+  const tailA = a.exclusive ? 1 : 0;
+  const tailB = b.exclusive ? 1 : 0;
+  if (tailA !== tailB) return tailA - tailB;
+
   const priceA = Number(a.price) || 0;
   const priceB = Number(b.price) || 0;
   const nameA = String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
@@ -46,6 +52,23 @@ function compareShopOffers(a, b, sortBy) {
   // default: price-asc
   if (priceA !== priceB) return priceA - priceB;
   return nameA;
+}
+
+export function filterShopOffers(offers, { selectedTier = 'all', searchQuery = '', sortBy = 'price-asc' } = {}) {
+  const query = String(searchQuery || '').trim().toLowerCase();
+  const filtered = offers.filter((item) => {
+    if (selectedTier === 'owned') {
+      if (!item.owned) return false;
+    } else if (selectedTier !== 'all' && item.tier !== selectedTier) {
+      return false;
+    }
+    if (!query) return true;
+    const name = String(item.name || '').toLowerCase();
+    const id = String(item.id || '').toLowerCase();
+    return name.includes(query) || id.includes(query);
+  });
+
+  return filtered.slice().sort((a, b) => compareShopOffers(a, b, sortBy));
 }
 
 function shopFailure(code) {
@@ -74,12 +97,13 @@ export default function MascotShop({
   onClose, 
   onUpdated, 
   onOpenGacha,
+  onOpenEggSmash,
   crystals = 0,
   onCrystalsChange,
   onCrystalsReconcile,
   tickets,
   ownedMascots = ['fox'],
-  onOwnedMascotsChange,
+  onMascotsRefresh,
 }) {
   const showToast = useToast();
   const [shop, setShop] = useState(null);
@@ -88,7 +112,7 @@ export default function MascotShop({
   const [pending, setPending] = useState(null);
   const [paymentChoice, setPaymentChoice] = useState('crystal'); // 'crystal' | 'points'
   const [busy, setBusy] = useState(false);
-  const [selectedTier, setSelectedTier] = useState('all'); // 'all' | 'normal' | 'rare' | 'epic' | 'legendary'
+  const [selectedTier, setSelectedTier] = useState('all'); // 'all' | 'owned' | 'normal' | 'rare' | 'epic' | 'legendary' | 'mythic'
   const [sortBy, setSortBy] = useState('price-asc');
   const [searchQuery, setSearchQuery] = useState('');
   const [localEquipped, setLocalEquipped] = useState(null);
@@ -101,6 +125,7 @@ export default function MascotShop({
       setExchangeOpen(false);
       setSearchQuery('');
       setSortBy('price-asc');
+      setLocalEquipped(null);
       return undefined;
     }
     let cancelled = false;
@@ -115,6 +140,7 @@ export default function MascotShop({
       })
       .then((next) => {
         if (cancelled) return;
+        setLocalEquipped(null);
         setShop(next);
         onUpdated?.(next);
       })
@@ -131,40 +157,42 @@ export default function MascotShop({
   }, [open, onUpdated]);
 
   // Combine backend shop list with catalog definitions, then filter / sort for display
-  const displayedMascots = useMemo(() => {
+  const visibleMascots = useMemo(() => {
     const backendMascots = shop?.mascots || [];
     const backendMap = new Map(backendMascots.map((m) => [m.id, m]));
-    const query = searchQuery.trim().toLowerCase();
 
-    const all = Object.values(STUDENT_MASCOTS).map((catalogItem) => {
-      const backendItem = backendMap.get(catalogItem.id);
-      const isOwnedLocally = ownedMascots.includes(catalogItem.id);
-      const isEquippedLocally = localEquipped === catalogItem.id || (!localEquipped && (backendItem?.equipped || shop?.equipped === catalogItem.id));
+    return listCatalogMascots()
+      .map((catalogItem) => {
+        const backendItem = backendMap.get(catalogItem.id);
+        const isOwnedLocally = ownedMascots.includes(catalogItem.id);
+        const isEquippedLocally = localEquipped === catalogItem.id || (!localEquipped && (backendItem?.equipped || shop?.equipped === catalogItem.id));
 
-      return {
-        ...catalogItem,
-        owned: backendItem ? backendItem.owned || isOwnedLocally : catalogItem.starter || isOwnedLocally,
-        equipped: isEquippedLocally,
-        price: backendItem ? backendItem.price : catalogItem.price,
-      };
-    });
+        return {
+          ...catalogItem,
+          owned: backendItem ? backendItem.owned || isOwnedLocally : catalogItem.starter || isOwnedLocally,
+          equipped: isEquippedLocally,
+          price: backendItem ? backendItem.price : catalogItem.price,
+        };
+      })
+      .filter((item) => mascotOfferVisibleInShop(item, backendMap));
+  }, [shop, ownedMascots, localEquipped]);
 
-    const filtered = all.filter((item) => {
-      if (selectedTier !== 'all' && item.tier !== selectedTier) return false;
-      if (!query) return true;
-      const name = String(item.name || '').toLowerCase();
-      const id = String(item.id || '').toLowerCase();
-      return name.includes(query) || id.includes(query);
-    });
+  const ownedCount = useMemo(
+    () => visibleMascots.filter((item) => item.owned).length,
+    [visibleMascots],
+  );
 
-    return filtered.slice().sort((a, b) => compareShopOffers(a, b, sortBy));
-  }, [shop, selectedTier, sortBy, searchQuery, ownedMascots, localEquipped]);
+  const displayedMascots = useMemo(
+    () => filterShopOffers(visibleMascots, { selectedTier, searchQuery, sortBy }),
+    [visibleMascots, selectedTier, searchQuery, sortBy],
+  );
 
   if (!open) return null;
 
   const points = shop?.points ?? 0;
 
   const apply = (next, message) => {
+    setLocalEquipped(null);
     setShop(next);
     onUpdated?.(next);
     showToast(message, 'success');
@@ -182,37 +210,37 @@ export default function MascotShop({
 
     try {
       if (paymentChoice === 'crystal' && pending.crystalCost) {
-        // Exchange with Crystals
         if (crystals < pending.crystalCost) {
           showToast('Not enough Crystals to redeem!', 'error');
           return;
         }
 
-        const newCrystals = crystals - pending.crystalCost;
-        onCrystalsChange?.(newCrystals);
-        const nextOwned = Array.from(new Set([...ownedMascots, pending.id]));
-        onOwnedMascotsChange?.(nextOwned);
-        setLocalEquipped(pending.id);
-        setPending(null);
-
-        try {
-          const response = await apiFetch(`${API_BASE}/api/students/mascots/${pending.id}/equip`, {
-            method: 'POST',
-            headers: authHeaders(),
-          });
-          if (response.ok) {
-            const next = await response.json();
-            apply(next, `Successfully redeemed ${pending.name} for ${pending.crystalCost} Crystals!`);
-            return;
-          }
-        } catch {
-          /* fallback to local apply */
+        const spendResponse = await apiFetch(`${API_BASE}/api/students/streak/crystals/spend`, {
+          method: 'POST',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ count: pending.crystalCost }),
+        });
+        if (!spendResponse.ok) {
+          showToast(await readShopFailure(spendResponse), 'error');
+          return;
         }
+        const spent = await spendResponse.json();
+        onCrystalsReconcile?.(spent.crystals);
 
-        apply(
-          { ...(shop || {}), equipped: pending.id },
-          `Successfully redeemed ${pending.name} for ${pending.crystalCost} Crystals!`
-        );
+        const response = await apiFetch(`${API_BASE}/api/students/mascots/${pending.id}/equip`, {
+          method: 'POST',
+          headers: authHeaders(),
+        });
+        if (!response.ok) {
+          showToast(await readShopFailure(response), 'error');
+          onMascotsRefresh?.();
+          return;
+        }
+        const next = await response.json();
+        setPending(null);
+        setLocalEquipped(pending.id);
+        apply(next, `Successfully redeemed ${pending.name} for ${pending.crystalCost} Crystals!`);
+        onMascotsRefresh?.();
         return;
       }
 
@@ -229,23 +257,16 @@ export default function MascotShop({
         }
         const next = await response.json();
         setPending(null);
-        const nextOwned = Array.from(new Set([...ownedMascots, pending.id]));
-        onOwnedMascotsChange?.(nextOwned);
         setLocalEquipped(pending.id);
         apply(next, `Purchased ${pending.name}. ${formatNumber(next.points)} pts remaining.`);
+        onMascotsRefresh?.();
       } else {
         // Catalog mascot point purchase simulation
         if (points < pending.price) {
           showToast('Not enough points to buy this mascot.', 'error');
           return;
         }
-        const nextPoints = points - pending.price;
-        const nextShop = { ...(shop || {}), points: nextPoints, equipped: pending.id };
-        const nextOwned = Array.from(new Set([...ownedMascots, pending.id]));
-        onOwnedMascotsChange?.(nextOwned);
-        setLocalEquipped(pending.id);
-        setPending(null);
-        apply(nextShop, `Purchased ${pending.name}. ${formatNumber(nextPoints)} pts remaining.`);
+        showToast('This mascot is not available for purchase yet.', 'error');
       }
     } catch (error) {
       showToast(toFriendlyError(error), 'error');
@@ -296,16 +317,16 @@ export default function MascotShop({
         method: 'POST',
         headers: authHeaders(),
       });
-      if (response.ok) {
-        const next = await response.json();
-        apply(next, `Now using ${offer.name}.`);
-      } else {
-        const nextShop = { ...(shop || {}), equipped: offer.id };
-        apply(nextShop, `Now using ${offer.name}.`);
+      if (!response.ok) {
+        setLocalEquipped(null);
+        showToast(await readShopFailure(response), 'error');
+        return;
       }
-    } catch {
-      const nextShop = { ...(shop || {}), equipped: offer.id };
-      apply(nextShop, `Now using ${offer.name}.`);
+      const next = await response.json();
+      apply(next, `Now using ${offer.name}.`);
+    } catch (error) {
+      setLocalEquipped(null);
+      showToast(toFriendlyError(error), 'error');
     } finally {
       setBusy(false);
     }
@@ -342,6 +363,20 @@ export default function MascotShop({
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Open Gacha</span>
+              </button>
+            )}
+
+            {onOpenEggSmash && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenEggSmash();
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-warning-border bg-warning-bg px-3 py-1.5 text-xs font-bold text-warning-text hover:opacity-90 transition-opacity"
+              >
+                <Hammer className="h-3.5 w-3.5" />
+                <span>Egg Smash</span>
               </button>
             )}
 
@@ -388,25 +423,40 @@ export default function MascotShop({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-foreground-muted flex items-center gap-1">
               <Filter className="h-3.5 w-3.5" />
-              Tier:
+              Filter:
             </span>
             <button
               type="button"
+              aria-pressed={selectedTier === 'all'}
               onClick={() => setSelectedTier('all')}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 selectedTier === 'all'
                   ? 'bg-primary text-white shadow-sm'
                   : 'bg-surface text-foreground-secondary hover:bg-surface-tertiary'
               }`}
             >
-              All ({Object.keys(STUDENT_MASCOTS).length})
+              All ({visibleMascots.length})
+            </button>
+            <button
+              type="button"
+              aria-pressed={selectedTier === 'owned'}
+              onClick={() => setSelectedTier('owned')}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                selectedTier === 'owned'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-surface text-foreground-secondary hover:bg-surface-tertiary'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>Owned ({ownedCount})</span>
             </button>
             {Object.values(MASCOT_TIERS).map((tier) => (
               <button
                 key={tier.id}
                 type="button"
+                aria-pressed={selectedTier === tier.id}
                 onClick={() => setSelectedTier(tier.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   selectedTier === tier.id
                     ? 'bg-primary text-white shadow-sm'
                     : 'bg-surface text-foreground-secondary hover:bg-surface-tertiary'
@@ -495,6 +545,7 @@ export default function MascotShop({
                         reactions={art.reactions}
                         interactive={offer.owned}
                         trackPointer={offer.owned}
+                        tier={offer.tier}
                       />
                     </div>
 
@@ -529,7 +580,7 @@ export default function MascotShop({
                         type="button"
                         disabled={!canBuy || busy}
                         onClick={() => handleOpenPurchase(offer)}
-                        className={`mt-3 min-h-11 w-full cursor-pointer rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`mt-3 min-h-11 w-full cursor-pointer rounded-xl px-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60 ${
                           canBuyWithCrystals && !canBuyWithPoints
                             ? 'bg-warning-bg text-warning-text border border-warning-border hover:bg-warning-bg/80'
                             : canBuy

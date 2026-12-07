@@ -57,9 +57,21 @@ After applying a mirror SQL that a migrator already covers, restart the API (or 
 | `2026-11-12-submission-pillar-scores.sql` | `SubmissionPillarScoreSchemaMigrator` | Pillar % columns |
 | `2026-11-14-gacha-tickets.sql` | `StudentStreakSchemaMigrator` | Ticket columns |
 | `2026-11-14-gacha-crystals.sql` | `StudentStreakSchemaMigrator` | `crystals` |
+| `2026-11-20-gacha-rate-config.sql` | `GachaRateConfigSchemaMigrator` | `gacha_rate_config` singleton + `gacha_pity_count`, `crystal_sourced_points` on streak |
+| `2026-11-24-holiday-schedule-config.sql` | `HolidayScheduleConfigSchemaMigrator` | `holiday_schedule_config` singleton for Admin early holiday schedule config |
+| `2026-11-24-egg-smash-pity.sql` | `EggSmashSchemaMigrator` | `student_daily_streak.egg_smash_pity` (0–8 hidden pity for Crystal Egg Smash) |
+| `2026-11-24-admin-drop-rate-config.sql` | `GachaRateConfigSchemaMigrator`, `EggSmashRateConfigSchemaMigrator` | `gacha_rate_config.point_crystal_rate` + `egg_smash_rate_config` singleton for Admin drop-rate config |
 | `2026-11-14-mascot-practice-token.sql` | `MascotPracticeTokenSchemaMigrator` | Practice JWT tables |
 | `2026-11-15-student-notification-read.sql` | `StudentNotificationReadSchemaMigrator` | Durable bell read-receipt keys |
 | `2026-11-15-student-notification-dismiss.sql` | `StudentNotificationDismissSchemaMigrator` | Durable bell forever-hide dismiss keys |
+| `2026-11-30-remove-ai-learning-assistant.sql` | `AiLearningAssistantRemovalSchemaMigrator` | Drop `ai_feedback_cache`, `ai_student_credential`, and `lab.ai_enabled` (feature removed) |
+| `2026-11-18-mascot-goat-id.sql` | superseded | Historical rename `gigi` → `goat`; superseded by `2026-11-25-remove-mascot-goat.sql` |
+| `2026-11-25-remove-mascot-goat.sql` | `StudentStreakSchemaMigrator` | Remove retired mascot `goat` / `gigi` purchases and reset `equipped_mascot` to `fox` |
+| `2026-11-26-mascot-ownership-backfill.sql` | `StudentStreakSchemaMigrator` | Canonicalize mascot ids and backfill any equipped non-starter mascot missing a purchase row |
+| `2026-11-18-student-gacha-pity.sql` | `StudentStreakSchemaMigrator` | `student_daily_streak.gacha_pity_count` (0–80) |
+| `2026-11-18-student-gacha-points-pref.sql` | `StudentStreakSchemaMigrator` | Vietnam-day remember for spending points on gacha rolls |
+| `2026-11-25-oop-blitz.sql` | `OopBlitzSchemaMigrator` | `student_oop_blitz_session` table and indexes (`user_id`, `play_date`, active unique index) |
+| `2026-11-25-oop-blitz-questions.sql` | `OopBlitzSchemaMigrator` | `oop_blitz_question` table and `(active, difficulty)` index for custom Blitz questions |
 
 ## Cloud migrator catalog (regression)
 

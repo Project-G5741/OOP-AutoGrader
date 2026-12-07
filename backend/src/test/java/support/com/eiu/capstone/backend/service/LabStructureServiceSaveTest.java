@@ -281,9 +281,7 @@ class LabStructureServiceSaveTest {
                 termId,
                 null,
                 true,
-                null,
-                "Official",
-                List.of(new ChallengeStructureDTO(
+                null, "Official", List.of(new ChallengeStructureDTO(
                         challengeId, "Accounts", 1, List.of(classDto), List.of())));
         when(labRepository.findById(labId)).thenReturn(Optional.of(lab));
 
@@ -648,6 +646,10 @@ class LabStructureServiceSaveTest {
         LabStructureResponse midterm = labStructureService.updateLabPrefix(
                 labId, new com.eiu.capstone.backend.DTO.rubric.UpdateLabPrefixRequest("Midterm"));
         assertEquals("Midterm", midterm.prefix());
+
+        LabStructureResponse finalLab = labStructureService.updateLabPrefix(
+                labId, new com.eiu.capstone.backend.DTO.rubric.UpdateLabPrefixRequest("Final"));
+        assertEquals("Final", finalLab.prefix());
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,

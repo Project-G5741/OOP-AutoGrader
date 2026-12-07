@@ -44,8 +44,16 @@ import { formatLabDeadlineMeta } from '../../theme/statusClasses';
 import StudentLabSidebar from './StudentLabSidebar';
 import StudentNotificationBell from './StudentNotificationBell';
 
-const TAB_LABELS = { mmd: 'MMD', class: 'Declaration Test', testcase: 'Operation Test' };
-const TAB_ICONS = { mmd: FlowArrow, class: BracketsCurly, testcase: Flask };
+const TAB_LABELS = {
+  mmd: 'MMD',
+  class: 'Declaration Test',
+  testcase: 'Operation Test',
+};
+const TAB_ICONS = {
+  mmd: FlowArrow,
+  class: BracketsCurly,
+  testcase: Flask,
+};
 const TAB_ORDER = Object.keys(TAB_LABELS);
 const HIDDEN_TESTCASES_PAGE_SIZE = 60;
 const IS_DESKTOP_APP = import.meta.env.VITE_APP_MODE === 'desktop';
@@ -275,6 +283,8 @@ export default function StudentUI({
     ?? currentBundle?.normalizationNotice
     ?? currentBundle?.normalization_notice
     ?? null;
+  const selectedLab = labs.find((lab) => String(lab.id) === String(selectedLabId)) ?? labs[0];
+
   const visibleTabs = useMemo(
     () => {
       if (!resultsRevealed) return [];
@@ -381,8 +391,6 @@ export default function StudentUI({
   const visibleTestcases = testCasesData.filter((tc) => !tc.isHidden);
 
   const testScore = bundleScore(currentBundle, 'testcase', { ok: 0, total: 0, pct: 0 });
-
-  const selectedLab = labs.find((lab) => String(lab.id) === String(selectedLabId)) ?? labs[0];
 
   return (
     <SidebarProvider>

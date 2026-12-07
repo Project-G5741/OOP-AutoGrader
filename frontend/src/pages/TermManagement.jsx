@@ -881,13 +881,13 @@ export default function TermManagement() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[0.34fr_1fr]">
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-stage-1">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[0.34fr_1fr]">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-stage-1">
           <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-foreground-muted">
             Academic quarters
           </h3>
           {!loading && terms.length > 0 && (
-            <div className="mb-3 space-y-2">
+            <div className="mb-3 min-w-0 space-y-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
                 <input
@@ -898,7 +898,7 @@ export default function TermManagement() {
                   className="w-full rounded-lg border border-border bg-surface-secondary py-2 pl-9 pr-3 text-sm text-foreground placeholder-foreground-disabled focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                 <Combobox
                   aria-label="Filter quarters by year"
                   value={termFilter}
@@ -908,7 +908,7 @@ export default function TermManagement() {
                     { value: 'all', label: 'All quarters' },
                     ...termYearOptions.map((year) => ({ value: year, label: String(year) })),
                   ]}
-                  className="w-full"
+                  className="w-full min-w-0"
                 />
                 <Combobox
                   aria-label="Sort quarters"
@@ -919,7 +919,7 @@ export default function TermManagement() {
                     { value: 'desc', label: 'Descending' },
                     { value: 'asc', label: 'Ascending' },
                   ]}
-                  className="w-full"
+                  className="w-full min-w-0"
                 />
               </div>
             </div>

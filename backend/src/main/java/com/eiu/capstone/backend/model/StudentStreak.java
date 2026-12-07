@@ -64,6 +64,21 @@ public class StudentStreak {
     @Column(name = "gacha_launch_gift", nullable = false)
     private boolean gachaLaunchGift;
 
+    @Column(name = "gacha_pity_count", nullable = false)
+    private int gachaPityCount;
+
+    @Column(name = "crystal_sourced_points", nullable = false)
+    private int crystalSourcedPoints;
+
+    @Column(name = "gacha_points_pref_date")
+    private LocalDate gachaPointsPrefDate;
+
+    @Column(name = "gacha_points_pref_allow")
+    private Boolean gachaPointsPrefAllow;
+
+    @Column(name = "egg_smash_pity", nullable = false)
+    private int eggSmashPity;
+
     public UUID getUserId() {
         return userId;
     }
@@ -198,5 +213,45 @@ public class StudentStreak {
 
     public void setGachaLaunchGift(boolean gachaLaunchGift) {
         this.gachaLaunchGift = gachaLaunchGift;
+    }
+
+    public int getGachaPityCount() {
+        return gachaPityCount;
+    }
+
+    public void setGachaPityCount(int gachaPityCount) {
+        this.gachaPityCount = gachaPityCount;
+    }
+
+    public int getCrystalSourcedPoints() {
+        return crystalSourcedPoints;
+    }
+
+    public void setCrystalSourcedPoints(int crystalSourcedPoints) {
+        this.crystalSourcedPoints = crystalSourcedPoints;
+    }
+
+    public LocalDate getGachaPointsPrefDate() {
+        return gachaPointsPrefDate;
+    }
+
+    public void setGachaPointsPrefDate(LocalDate gachaPointsPrefDate) {
+        this.gachaPointsPrefDate = gachaPointsPrefDate;
+    }
+
+    public Boolean getGachaPointsPrefAllow() {
+        return gachaPointsPrefAllow;
+    }
+
+    public void setGachaPointsPrefAllow(Boolean gachaPointsPrefAllow) {
+        this.gachaPointsPrefAllow = gachaPointsPrefAllow;
+    }
+
+    public int getEggSmashPity() {
+        return eggSmashPity;
+    }
+
+    public void setEggSmashPity(int eggSmashPity) {
+        this.eggSmashPity = eggSmashPity;
     }
 }
