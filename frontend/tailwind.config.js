@@ -24,6 +24,8 @@ export default {
           text: cssVar('navy-text'),
           foreground: cssVar('on-navy'),
         },
+        'on-navy': cssVar('on-navy'),
+        'on-primary': cssVar('on-primary'),
         gold: {
           DEFAULT: cssVar('gold'),
           hover: cssVar('gold-hover'),

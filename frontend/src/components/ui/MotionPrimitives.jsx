@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import LottieAnimation from './LottieAnimation';
 import emptyOrbitData from '../../assets/lottie/empty-orbit.json';
@@ -66,24 +66,6 @@ export function StageCard3D({
   );
 }
 
-/** Smooth container entrance for page sections and panels. */
-export function AnimatedEntrance({ children, delay = 0, className = '' }) {
-  const reducedMotion = useReducedMotion();
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.26, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 /** Stagger grid for KPI cards and report panels. */
 export function StaggerGroup({ children, className = '' }) {
   const reducedMotion = useReducedMotion();
@@ -123,36 +105,11 @@ export function StaggerItem({ children, className = '' }) {
   );
 }
 
-/** Animated KPI counter when value is a finite number. */
+/** KPI figure: final on load (no count-up). Name kept for existing call sites. */
 export function AnimatedCounter({ value, formatter }) {
-  const reducedMotion = useReducedMotion();
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null;
-  const [display, setDisplay] = useState(numeric ?? 0);
-
-  useEffect(() => {
-    if (numeric === null || reducedMotion) {
-      if (numeric !== null) setDisplay(numeric);
-      return undefined;
-    }
-    let rafId;
-    const duration = 420;
-    const startVal = 0;
-    const startTime = performance.now();
-
-    const step = (now) => {
-      const progress = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(startVal + (numeric - startVal) * eased));
-      if (progress < 1) {
-        rafId = requestAnimationFrame(step);
-      }
-    };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [numeric, reducedMotion]);
-
   if (numeric === null) return value ?? '—';
-  return formatter ? formatter(display) : display;
+  return formatter ? formatter(numeric) : numeric;
 }
 
 /** Unified Corporate EdTech empty state with bundled Lottie animation. */

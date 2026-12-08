@@ -20,10 +20,6 @@ const entries = new Map();
 
 let generation = 0;
 
-export function lecturerBootstrapPath(tabId) {
-  return TAB_PATHS[tabId] || null;
-}
-
 export function clearLecturerBootstrapStore() {
   generation += 1;
   entries.clear();
@@ -80,14 +76,4 @@ export function getOrFetchLecturerBootstrap(tabId, fetcher, { fresh = false } = 
 
   entries.set(tabId, { promise });
   return promise;
-}
-
-/** Prefetch without surfacing errors to the caller. */
-export function prefetchLecturerBootstrap(tabId, fetcher) {
-  return getOrFetchLecturerBootstrap(tabId, fetcher).catch(() => undefined);
-}
-
-export function peekLecturerBootstrap(tabId) {
-  const entry = entries.get(tabId);
-  return entry?.data;
 }

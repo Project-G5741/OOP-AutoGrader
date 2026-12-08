@@ -23,17 +23,6 @@ import { buildSolutionImportFormData, layoutForImportKind, parseSolutionFolder, 
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8002';
 
-const emptyDraft = (lab) => ({
-  id: lab.id,
-  name: lab.name,
-  termId: lab.termId || null,
-  deadlineDate: lab.deadlineDate ?? null,
-  studentVisible: lab.studentVisible !== false,
-  releaseDate: lab.releaseDate ?? null,
-  prefix: normalizeLabPrefix(lab.prefix),
-  challenges: [],
-});
-
 function cloneDraft(data) {
   return JSON.parse(JSON.stringify(data));
 }

@@ -20,9 +20,8 @@ Grading dashboard widgets used by `LecturerDashboard.jsx`.
 
 | `DashboardSection.jsx` | Borderless grading overview section wrapper (`flex-1` compatible) with Corporate Navy title bar; child panels render single-level stage cards directly |
 
-| `OverviewPanel.jsx` | Clickable `StageCard3D` summary KPI cards with Phosphor Duotone wells & `AnimatedCounter`; **View list** opens `OverviewDetailDialog` |
+| `OverviewPanel.jsx` | Wordless KPI tiles: label, monochrome well, final number, one-word baseline, optional 3 px tick bar; warm colour only on the problem; click opens `OverviewDetailDialog` |
 | `OverviewDetailDialog.jsx` | Dialog for the four overview cards: enrolled students, at-risk students (Score total under 50), labs, and qualifying scores behind the average |
-| `LecturerOverviewCard.jsx` | `StageCard3D` summary stat card primitive |
 
 | `SubmissionTable.jsx` | Single-card lab submitter roster / challenge submission table with flush 4-column `RosterSummaryBar` strip (`Submitted`, `Enrolled`, `Completion`, `Plagiarism`) |
 | `GradeDistributionChart.jsx` | Framer Motion animated horizontal bar chart for lab overview grade distribution |
@@ -49,7 +48,6 @@ Grading dashboard widgets used by `LecturerDashboard.jsx`.
 
 | `exportRoster.js` | Shared export helpers for roster, challenge breakdown, and grade overview |
 
-| `UploadPanel.jsx` | Static placeholder — **not imported anywhere** |
 
 | `structure/ClassDetailPanel.jsx` | Class Definition editor: members plus optional Extends/Implements pair (shared inheritance/realization row); Outer class stays for nested identity. Field/method names, datatypes/return types, and method/constructor parameter names/datatypes use ordered alias lists; the first entry is primary and at least one entry is retained. Field rows put name / type / scope on the first line and **static** / **final** on a second line (non-ENUM). ENUM classes edit constants by name only (type and scope stay empty) |
 | `structure/AliasListBox.jsx` | Shared alias select: editable field for the selected entry; chevron opens a list of all aliases with **Add name/datatype** as the last option; **Primary** promotes the selected entry; trash removes when more than one exists |
@@ -58,7 +56,7 @@ Grading dashboard widgets used by `LecturerDashboard.jsx`.
 | `structure/TestcasesPanel.jsx` | Operational testcase list; **Add new testcase** (default UNIT) plus per-testcase Type dropdown; dry-run I/O, Run all, Save Testcases; shared `normalizeTestcaseForApi` for save and dry-run; list shows lecturer shorthand **Ex** (example, not hidden) or **TS*n*** (hidden) via `lecturerTestcaseShortLabels`; list/editor split is draggable on `lg+`; editor column stays `flex-1 min-w-0` so the panel cannot overflow the viewport |
 | `structure/UnitTestcaseWorksheet.jsx` | Closed Unit canvas: member `Combobox` optgrouped by context class (own + Extends-ancestor methods), scalar params, allowed assertions; no step list, instance names, `$instance`, or equals() |
 | `structure/CompositionTestcaseScript.jsx` | Composition canvas: ordered named-object steps, required names on constructs and static object returns, `$instance` args, optional **Call as** (`dispatchClassId`) on instance-method receivers, optional per-step assertions, equals() |
-| `structure/testcaseAuthoring.js` | Shared empty/hydrate/normalize helpers and member catalog for Unit and Composition; Composition preserves `dispatchClassId`; Unit nulls Call as but may keep `receiverConstructorId` for Extends-inherited method context; Call-as ancestor helpers from Extends/Implements; method eligibility / FIELD_STATE owners include Extends-only ancestors (separate from Call-as heritage) |
+| `structure/testcaseAuthoring.js` | Public import path: empty/hydrate/normalize, dry-run validate, assertion helpers. Types in `testcaseAuthoringTypes.js`; object-check JSON in `testcaseAuthoringObjectCheck.js`; Extends/Implements graph in `testcaseAuthoringHeritage.js`; member catalog and Unit picker in `testcaseAuthoringCatalog.js`; reference-source param names in `testcaseAuthoringParams.js`. Composition preserves `dispatchClassId`; Unit nulls Call as but may keep `receiverConstructorId` for Extends-inherited method context; Call-as ancestor helpers from Extends/Implements; method eligibility / FIELD_STATE owners include Extends-only ancestors (separate from Call-as heritage) |
 | `structure/TestcaseParamFields.jsx` | Per-parameter scalar, ENUM constant-name, or `$instance` argument editors |
 | `structure/TestcaseAssertionFields.jsx` | Assertion kinds; Composition object-return equals() picker; constructors FIELD_STATE + EXCEPTION only |
 | `structure/DryRunResultCard.jsx` | Lecturer dry-run I/O card (input, expected, actual) |
@@ -171,7 +169,6 @@ User management and submission management are separate pages (`UserManagement`, 
 
 - Challenge export merges incorrect Java methods and incorrect MMD attributes/relations (`Source`, `Item Type`, `Incorrect Item`, `Error` columns); title `Incorrect breakdown — {studentName}`
 
-- `UploadPanel.jsx` is dead code; Bulk Grading uses `BulkGradingPanel` + `POST .../bulk-grade` instead
 
 
 
