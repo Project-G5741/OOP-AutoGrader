@@ -75,7 +75,6 @@ class GradingServiceTest {
 
         WorkerSessionFactory workerSessionFactory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
-        when(workerSessionFactory.isSandboxEnabled()).thenReturn(false);
         when(workerSessionFactory.open(any(Path.class), anyInt())).thenReturn(handle);
         when(handle.isAlive()).thenReturn(true);
 

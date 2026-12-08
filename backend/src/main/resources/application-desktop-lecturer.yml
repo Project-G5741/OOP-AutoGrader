@@ -58,10 +58,6 @@ app:
   grading:
     student-deny:
       enabled: false
-    sandbox:
-      enabled: false
-      wake:
-        enabled: false
     worker-jar: ${APP_DESKTOP_HOME:.}/worker.jar
     worker-java: ${DESKTOP_WORKER_JAVA:java}
     worker-xmx: 512m

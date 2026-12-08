@@ -199,7 +199,7 @@ class SubmissionPipelineIntegrationTest {
                     new LabRubricSnapshot(UUID.randomUUID(), Map.of(1, challenge)),
                     folder,
                     List.of(),
-                    com.eiu.capstone.backend.grading.testcase.WorkerSessionHandle.failedRemote("test", 0));
+                    com.eiu.capstone.backend.grading.testcase.WorkerSessionHandle.failedLocal("test", 0));
             assertNotNull(graded);
             assertTrue(graded.testcaseApplicable());
             assertEquals(1, invokeCount.get());

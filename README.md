@@ -142,7 +142,6 @@ OOP-AutoGrader/
 ├── frontend/                    # React SPA
 ├── backend/                     # Spring Boot API, worker JAR, Dockerfile
 ├── desktop/launcher/            # Rust WebView2 host for offline practice
-├── sandbox-image/               # Optional isolated testcase runner
 └── scripts/assemble-student-desktop.ps1
 ```
 
@@ -339,7 +338,6 @@ That writes `backend/target/OOP-AutoGrader-Practice.zip` for the website downloa
 | Frontend | Vercel | `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`, and `VITE_MAINTENANCE_MODE` are fixed at build. See [frontend/DEPLOY_VERCEL.md](frontend/DEPLOY_VERCEL.md). |
 | Backend | Render or Railway | Docker image ships `app.jar` and `worker.jar`. See [backend/DEPLOY_RENDER.md](backend/DEPLOY_RENDER.md) and [backend/DEPLOY_RAILWAY.md](backend/DEPLOY_RAILWAY.md). |
 | Database | Neon PostgreSQL | Use the `-pooler` host and `socketTimeout=30`. |
-| Testcase sandbox | Optional | [docs/SANDBOX_RUNNER_DEPLOY.md](docs/SANDBOX_RUNNER_DEPLOY.md). Leave it off to keep the local worker. |
 
 Production mail: `MAIL_PROVIDER=brevo` (Render free tier blocks SMTP). Production Swagger: `SPRINGDOC_ENABLED=false`.
 

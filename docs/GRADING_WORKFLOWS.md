@@ -606,7 +606,7 @@ Each dry-run or student-upload OT batch:
 2. Under the lease, challenge class parse uses session NDJSON `reflect`, then one NDJSON `batch` for all runnable OT (lab-wide for upload/bulk; one item for dry-run). Each item may carry its own `classesDir`. The worker runs items on a CPU-capped pool with a per-item platform-parent `URLClassLoader`, and returns per-item snapshots. Constructor results and static-factory object returns register `instanceName`. Instance-method returns do not overwrite the named receiver.
 3. The worker enforces `app.grading.testcase-invoke-timeout-seconds` (default **3s**) per batch item as **execution** wall-clock; the API transport wait is `⌈T/P⌉ × τ + 30s` return slack. On outer hang the API marks dirty, tree-kills, and respawns without releasing the host slot.
 
-At most one worker JVM runs on the host slot. Contending upload/bulk/dry-run/`--reflect` callers wait for that slot (`worker_slot_wait_ms`). Class-tab GET parse prefers one-shot worker `--reflect` (in-process fallback if the JAR is missing or reflect fails) and does not install the student deny policy. On Render, the OT worker does: set `STUDENT_DENY_ENABLED` and `STUDENT_DENY_REQUIRED` (see `docs/SANDBOX_RUNNER_DEPLOY.md`).
+At most one worker JVM runs on the host slot. Contending upload/bulk/dry-run/`--reflect` callers wait for that slot (`worker_slot_wait_ms`). Class-tab GET parse prefers one-shot worker `--reflect` (in-process fallback if the JAR is missing or reflect fails) and does not install the student deny policy. On Render, the OT worker does: set `STUDENT_DENY_ENABLED` and `STUDENT_DENY_REQUIRED`.
 
 Operator wipe SQL is `docs/sql/2026-09-23-operational-testcase-unit-composition.sql`. `TestcaseSchemaMigrator` applies it on startup when leftover types/columns remain, then `LabRubricCache.invalidateAll()`.
 
@@ -725,8 +725,6 @@ When the challenge has authored OT rows, upload sets `testcaseApplicable` true a
 | `app.grading.ot-batch-parallelism` | 0 | — | Cap in-worker OT pool (0 = `availableProcessors()`) |
 | `app.grading.worker-jar` | `/app/worker.jar` | — | Thin worker JAR |
 | `app.grading.worker-java` | `java` | — | Java binary used to spawn the worker |
-| `app.grading.sandbox.enabled` | `false` | `WorkerSessionFactory` | When true, OT uses Azure VM sandbox-runner only (fail closed). See `docs/SANDBOX_RUNNER_DEPLOY.md` |
-| `app.grading.sandbox.wake.*` | off / 15 min | `SandboxWakeLeaseService` | Login + OT keep-awake for the sandbox VM; idle deallocate |
 | `app.grading.rubric-cache-ttl-minutes` | 30 | `LabRubricCache` | Rubric cache TTL |
 | `app.upload.access-cache-ttl-seconds` | 30 | `StudentTermAccessService` | Successful upload-access cache; denials not cached |
 | `app.grading.timing-log` | false | `TimingLog` | Aligned `[timing]` blocks: upload (`access`, `rubric`, `compile`, `grade`, `persist`, `plagiarism`, `total`), compile, challenge, grade submission |

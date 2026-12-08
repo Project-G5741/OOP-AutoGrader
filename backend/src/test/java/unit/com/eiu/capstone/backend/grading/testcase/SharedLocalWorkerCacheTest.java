@@ -37,7 +37,6 @@ class SharedLocalWorkerCacheTest {
         cache = new SharedLocalWorkerCache(0L);
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(factory.open(any(Path.class), anyInt())).thenReturn(handle);
         when(handle.isAlive()).thenReturn(true);
 
@@ -57,7 +56,6 @@ class SharedLocalWorkerCacheTest {
         cache = new SharedLocalWorkerCache(60_000L);
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(factory.open(any(Path.class), anyInt())).thenReturn(handle);
         when(handle.isAlive()).thenReturn(true);
 
@@ -78,7 +76,6 @@ class SharedLocalWorkerCacheTest {
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle firstHandle = mock(WorkerSessionHandle.class);
         WorkerSessionHandle secondHandle = mock(WorkerSessionHandle.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(factory.open(any(Path.class), anyInt())).thenReturn(firstHandle, secondHandle);
         when(firstHandle.isAlive()).thenReturn(true);
         when(secondHandle.isAlive()).thenReturn(true);
@@ -99,7 +96,6 @@ class SharedLocalWorkerCacheTest {
         cache = new SharedLocalWorkerCache(60_000L);
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(handle.isAlive()).thenReturn(false);
 
         cache.release(factory, handle);
@@ -112,7 +108,6 @@ class SharedLocalWorkerCacheTest {
         cache = new SharedLocalWorkerCache(60_000L);
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(handle.isAlive()).thenReturn(true);
         when(handle.isDirty()).thenReturn(true);
 
@@ -127,7 +122,6 @@ class SharedLocalWorkerCacheTest {
         WorkerSessionFactory factory = mock(WorkerSessionFactory.class);
         WorkerSessionHandle handle = mock(WorkerSessionHandle.class);
         Semaphore slot = mock(Semaphore.class);
-        when(factory.isSandboxEnabled()).thenReturn(false);
         when(factory.open(any(Path.class), anyInt())).thenReturn(handle);
         when(handle.isAlive()).thenReturn(true);
         when(handle.isDirty()).thenReturn(false);

@@ -38,7 +38,7 @@ class ReflectionClassParserLeasedSessionTest {
 
         ReflectionClassParser parser = new ReflectionClassParser(null);
         List<ParsedClass> parsed = parser.parseClasses(
-                classesDir, WorkerSessionHandle.failedRemote("sandbox down", 0));
+                classesDir, WorkerSessionHandle.failedLocal("worker down", 0));
 
         assertEquals(1, parsed.size());
         assertEquals("Box", parsed.get(0).simpleName);

@@ -42,7 +42,7 @@ Per challenge, pillars run in order: class reflection, then MMD (when applicable
 
 ### Invocation runner — isolated worker
 
-**Pattern:** Operational invoke runs in a thin worker JAR. The API kills the process tree on timeout and respawns without releasing the slot. Student `URLClassLoader` parent is the platform loader. Stdout is capped at 65536 bytes. Worker env is allowlisted (not a `/proc` or filesystem jail). On Render, `STUDENT_DENY_ENABLED=true` adds a Java deny policy for student frames only; a blocked call fails that test with `This call was blocked.` This PC and both desktop apps leave the flag off. See `docs/SANDBOX_RUNNER_DEPLOY.md`.
+**Pattern:** Operational invoke runs in a thin worker JAR. The API kills the process tree on timeout and respawns without releasing the slot. Student `URLClassLoader` parent is the platform loader. Stdout is capped at 65536 bytes. Worker env is allowlisted (not a `/proc` or filesystem jail). On Render, `STUDENT_DENY_ENABLED=true` adds a Java deny policy for student frames only; a blocked call fails that test with `This call was blocked.` This PC and both desktop apps leave the flag off.
 
 **Anti-pattern:** Invoking student methods in the API JVM, launching the worker with `PropertiesLauncher` / the API fat JAR, treating env allowlist as host secret safety, or loading student classes in the API process when the deny flag is on.
 
@@ -74,12 +74,12 @@ Scores include the testcase pillar; `LabResultAssembler` maps operational testca
 
 ## Why This Matters
 
-Operational invoke runs in an isolated worker JVM (local stage 2) or container sandbox (stage 3 when `SANDBOX_ENABLED=true`). The Azure VM trial routes OT to sandbox-runner only (fail closed; no local-worker fallback); wake lease details are in `docs/SANDBOX_RUNNER_DEPLOY.md` and CONCEPTS Sandbox wake lease. Class-tab load still uses `Class.forName(..., false, ...)` in the API and does not initialize student classes. With sandbox disabled, remaining gaps are filesystem, network, same-UID `/proc`, and cgroup jail. Env allowlist is not host secret safety.
+Operational invoke runs in an isolated worker JVM (stage 2). Class-tab load still uses `Class.forName(..., false, ...)` in the API fallback path and does not initialize student classes on the preferred `--reflect` path. Remaining gaps without a container jail: filesystem, network, same-UID `/proc`, and cgroup/PID limits. Env allowlist is not host secret safety. On Render, student-deny adds a Java policy for OT student frames only; it is not a kernel jail.
 
 **Known limitations (document, do not "fix" in-JVM):**
 
 - Timeout tree-kills the worker JVM (and Linux children) and respawns without releasing the host slot. `Future.cancel` is not the invoke timeout path.
-- Stage-3 container jail closes FS/network/cgroup gaps when the Azure runner path is enabled; student-deny on the open worker remains for cloud until cutover.
+- No container jail: student code can still touch host FS/network/`/proc` and fork until the invoke timeout (except where Render student-deny blocks socket/process/FS from student frames).
 - Timeout currently maps to testcase-level `ERROR` before per-assertion evaluation; plan AE6-style per-assertion timeout rows are not fully implemented.
 
 ## When to Apply
