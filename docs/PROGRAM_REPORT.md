@@ -228,7 +228,6 @@ MAIL_PORT=587
 MAIL_USERNAME=<email>
 MAIL_PASSWORD=<app-password>
 MAIL_FROM=<email>
-SUBMISSION_BASE_DIR=submissions
 ```
 
 **Frontend** — copy `frontend/.env.example` → `frontend/.env`:

@@ -46,7 +46,7 @@ Full-stack auto-grader: students upload Java + MMD; backend compiles and grades 
 
 ## Grading (summary)
 
-Upload → rubric cache → parallel compile per challenge → parallel reflect + MMD + testcases → cleanup temp dir under `SUBMISSION_BASE_DIR`.
+Upload → rubric cache → parallel compile per challenge → parallel reflect + MMD + testcases → cleanup temp dir under `submissions/` (`app.storage.submission-base-dir`).
 
 Student UI uses **latest attempt** per lab, not `highest_score` from progress rows.
 
