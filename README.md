@@ -181,14 +181,12 @@ DB_PASSWORD=<your-password>
 JWT_SECRET=<at-least-32-bytes>
 GOOGLE_CLIENT_ID=<your-google-client-id>
 FRONTEND_URL=http://localhost:5173
-SUBMISSION_BASE_DIR=submissions
 MAIL_PROVIDER=smtp
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USERNAME=<email>
 MAIL_PASSWORD=<app-password>
 MAIL_FROM=<email>
-WORKER_JAR=target/backend-1.0.0-worker.jar
 ```
 
 `JWT_SECRET` is required and must be at least 32 bytes. Generate one with `openssl rand -base64 32`. The same secret keeps tokens valid across restarts.

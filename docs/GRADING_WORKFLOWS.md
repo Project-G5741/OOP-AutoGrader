@@ -115,7 +115,7 @@ Main grading entry (compute + `lab_result` assemble only). See [Phase C](#5-phas
 ### 2.6 Post-grade persistence
 
 - **`UploadPersistService.persist(...)`** — One JDBC statement (`GradingResultJdbcWriter.persistUpload`): insert `lab_submission` with `MAX+1` and the final score, UPSERT `submission_challenge_result`, UPSERT `student_lab_progress`. Then write the parsed snapshot and schedule member/testcase UPSERT (the submission row is already committed).
-- **`compileErrorStore.save(...)`** — Off-thread after persist: per-challenge `{ catastrophic, byClassName }` diagnostics to `{SUBMISSION_BASE_DIR}/_compile_errors/{submissionId}.json`.
+- **`compileErrorStore.save(...)`** — Off-thread after persist: per-challenge `{ catastrophic, byClassName }` diagnostics to `{submission-base-dir}/_compile_errors/{submissionId}.json`.
 - **`packageNormalizationStore.save(...)`** — Off-thread: package-stripped warning when student sources included `package` declarations.
 - **`submissionMmdMetaStore.save(...)`** — Off-thread: MMD metadata to `_mmd_meta/{submissionId}.json`.
 - **`plagiarismService.inspectUpload(submission, signals)`** — Snapshot `PlagiarismSignals` from multipart on the upload thread, then inspect on `persistExecutor` with two short Neon transactions around in-memory pairwise compare (pool connection released during compare). Exceptions are swallowed so the student still gets results. Lecturer flags typically appear within ~1–3s (live SQL). Lab statistics / overview caches invalidate after persist and again after inspect.

@@ -98,8 +98,8 @@ public class WorkerProcessClient {
 
     /**
      * Prefer the configured path when it exists. Otherwise fall back to the Docker image
-     * layout, then the local Maven artifact — so a Render env copied from local
-     * {@code WORKER_JAR=target/...} still finds {@code /app/worker.jar}.
+     * layout, then the local Maven artifact — so local {@code mvn spring-boot:run} finds
+     * {@code target/backend-1.0.0-worker.jar} when {@code /app/worker.jar} is absent.
      */
     static Path resolveWorkerJar(String configured) {
         return resolveWorkerJar(configured, List.of(DOCKER_WORKER_JAR, LOCAL_WORKER_JAR));

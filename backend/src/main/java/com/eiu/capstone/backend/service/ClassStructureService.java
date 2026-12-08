@@ -418,7 +418,7 @@ public class ClassStructureService {
     }
 
     /**
-     * MMD meta is stored in ephemeral {@code SUBMISSION_BASE_DIR/_mmd_meta}. When that file is
+     * MMD meta is stored in ephemeral {@code submissions/_mmd_meta}. When that file is
      * missing (deploy wipe, submissions graded before meta existed), infer submission from persisted
      * grading results so the MMD tab does not show "Missing MMD file" for every class.
      */

@@ -58,7 +58,7 @@ You can also run them separately:
 - Database: `SPRING_DATASOURCE_URL`, `DB_USERNAME`, `DB_PASSWORD`
 - Auth: `GOOGLE_CLIENT_ID`, `JWT_SECRET` (required, ≥32 bytes; `JwtService` derives the HS256 signing key at startup so tokens survive restarts)
 - CORS: `FRONTEND_URL` (default includes `http://localhost:5173`)
-- Storage: `SUBMISSION_BASE_DIR` (default `submissions/`)
+- Storage: `app.storage.submission-base-dir` (`submissions/` locally; not an env var)
 - Mail: SMTP settings for password reset emails
 
 ---
@@ -264,7 +264,7 @@ Per challenge, pillar order is **Declaration (if `has_class`) → MMD (if `has_m
 4. **Scoring**: weighted mean of applicable pillars (`class_weight` / `mmd_weight` / `testcase_weight` when OT applies); lab score is the weighted mean of challenge scores (`challenge.weight`). Missing challenges count as 0%.
 5. **Persist**: challenge scores + parsed snapshot on the request thread; member/testcase rows UPSERT on `persistExecutor`. `LabResultAssembler` builds `lab_result` from the in-memory rubric snapshot.
 
-After grading, plagiarism signals are snapshotted and inspect runs on `persistExecutor`; the temp folder is deleted in `finally`. Durable state is PostgreSQL plus JSON sidecars under `SUBMISSION_BASE_DIR` (`_compile_errors`, `_package_normalization`, `_mmd_meta`, `_parsed_snapshot`). Lecturer flags typically appear within ~1–3s.
+After grading, plagiarism signals are snapshotted and inspect runs on `persistExecutor`; the temp folder is deleted in `finally`. Durable state is PostgreSQL plus JSON sidecars under the submission base dir (`_compile_errors`, `_package_normalization`, `_mmd_meta`, `_parsed_snapshot`). Lecturer flags typically appear within ~1–3s.
 
 Wall-clock ranking and complexity: [GRADING_WORKFLOWS.md §14](./GRADING_WORKFLOWS.md#14-wall-clock-cost-and-time-complexity).
 

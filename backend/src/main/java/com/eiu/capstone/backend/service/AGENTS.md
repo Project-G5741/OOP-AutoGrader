@@ -65,7 +65,7 @@ Business logic layer: submission file handling, Java compilation, authentication
 Per upload request (unique `requestId` prevents collisions):
 
 ```
-<SUBMISSION_BASE_DIR>/<sanitized_irn>/<requestId>/challenge_<N>/
+<submissions or desktop data/submissions>/<sanitized_irn>/<requestId>/challenge_<N>/
   classes/       → compiled .class output (sources compiled from memory; no _sources_tmp)
 ```
 
