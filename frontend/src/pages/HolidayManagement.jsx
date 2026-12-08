@@ -101,11 +101,11 @@ export default function HolidayManagement() {
     const endDate = draft.endDate || row.officialEndDate;
 
     if (earlyStartDate > endDate) {
-      showToast('Ngày bắt đầu sớm phải trước hoặc bằng ngày tự tắt.', 'error');
+      showToast('Early start must be on or before the auto-off date.', 'error');
       return;
     }
     if (endDate < todayIso) {
-      showToast('Ngày tự tắt đã qua so với hôm nay.', 'error');
+      showToast('Auto-off date is already before today.', 'error');
       return;
     }
 
@@ -130,7 +130,7 @@ export default function HolidayManagement() {
         ...prev,
         [row.id]: { earlyStartDate, endDate },
       }));
-      showToast(`Đã bật sớm ${row.name} (tự tắt sau ${formatDisplayDate(endDate)}).`, 'success');
+      showToast(`${row.name} enabled early (auto-off after ${formatDisplayDate(endDate)}).`, 'success');
     } finally {
       setSavingId(null);
     }
@@ -152,7 +152,7 @@ export default function HolidayManagement() {
         delete copy[row.id];
         return copy;
       });
-      showToast(`Đã chuyển ${row.name} về lịch tự động.`, 'success');
+      showToast(`${row.name} restored to the automatic schedule.`, 'success');
     } finally {
       setSavingId(null);
     }
@@ -164,7 +164,7 @@ export default function HolidayManagement() {
       const { config } = await saveAdminHolidayConfigToServer({ schedules: {} });
       setAdminConfig(config);
       setDraftDates({});
-      showToast('Đã đặt lại tất cả ngày lễ về lịch tự động.', 'success');
+      showToast('All holidays restored to the automatic schedule.', 'success');
     } finally {
       setSavingId(null);
     }
@@ -183,7 +183,7 @@ export default function HolidayManagement() {
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground-secondary transition-colors hover:bg-surface-secondary hover:text-foreground disabled:opacity-50 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Về tự động tất cả
+              Restore all to automatic
             </button>
           ) : null
         }
@@ -192,12 +192,12 @@ export default function HolidayManagement() {
           <div className="flex flex-wrap items-center justify-between gap-4 bg-surface-secondary px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="font-mono text-xs font-semibold text-foreground-muted">
-                Hôm nay: {formatDisplayDate(todayIso)}
+                Today: {formatDisplayDate(todayIso)}
               </span>
               <span className="text-foreground-disabled">·</span>
               <span className="inline-flex items-center gap-2 font-semibold text-foreground">
                 <Sparkles className="h-4 w-4 text-primary" />
-                Đang hiển thị:{' '}
+                Showing:{' '}
                 {activeHoliday ? (
                   <span className="inline-flex items-center gap-2">
                     <span className="text-primary">{activeHoliday.name}</span>
@@ -208,14 +208,14 @@ export default function HolidayManagement() {
                           : 'bg-secondary-light text-secondary-text'
                       }`}
                     >
-                      {activeHoliday.isEarlyOverride ? 'Bật sớm' : 'Tự động'}
+                      {activeHoliday.isEarlyOverride ? 'Early' : 'Automatic'}
                     </span>
                     <span className="font-mono text-xs font-normal text-foreground-secondary">
-                      (Tự tắt sau {formatDisplayDate(activeHoliday.endDate)})
+                      (Auto-off after {formatDisplayDate(activeHoliday.endDate)})
                     </span>
                   </span>
                 ) : (
-                  <span className="text-foreground-secondary">Mặc định (Không lễ)</span>
+                  <span className="text-foreground-secondary">Default (no holiday)</span>
                 )}
               </span>
             </div>
@@ -254,24 +254,24 @@ export default function HolidayManagement() {
                         </span>
                         {row.isActiveEarly ? (
                           <span className="rounded-md bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">
-                            Đang bật sớm
+                            Early active
                           </span>
                         ) : row.isScheduledEarly ? (
                           <span className="rounded-md bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold-text">
-                            Hẹn bật từ {formatDisplayDate(row.earlyStartDate)}
+                            Scheduled from {formatDisplayDate(row.earlyStartDate)}
                           </span>
                         ) : row.isActiveAuto ? (
                           <span className="rounded-md bg-secondary-light px-2 py-0.5 text-xs font-semibold text-secondary-text">
-                            Đang bật tự động
+                            Automatic active
                           </span>
                         ) : (
                           <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-xs text-foreground-muted">
-                            Tự động ({formatDisplayDate(row.autoWindowStart)} → {formatDisplayDate(row.officialEndDate)})
+                            Automatic ({formatDisplayDate(row.autoWindowStart)} → {formatDisplayDate(row.officialEndDate)})
                           </span>
                         )}
                       </div>
                       <p className="mt-1 font-mono text-xs text-foreground-muted">
-                        Kỳ lễ tới: {formatDisplayDate(row.officialStartDate)}
+                        Next occurrence: {formatDisplayDate(row.officialStartDate)}
                         {row.officialEndDate !== row.officialStartDate
                           ? ` – ${formatDisplayDate(row.officialEndDate)}`
                           : ''}
@@ -285,7 +285,7 @@ export default function HolidayManagement() {
                         htmlFor={`holiday-start-${row.id}`}
                         className="text-xs font-medium text-foreground-secondary whitespace-nowrap"
                       >
-                        Bật từ
+                        Start from
                       </label>
                       <DatePicker
                         id={`holiday-start-${row.id}`}
@@ -302,7 +302,7 @@ export default function HolidayManagement() {
                         htmlFor={`holiday-end-${row.id}`}
                         className="text-xs font-medium text-foreground-secondary whitespace-nowrap"
                       >
-                        Tự tắt sau
+                        Auto-off after
                       </label>
                       <DatePicker
                         id={`holiday-end-${row.id}`}
@@ -320,10 +320,10 @@ export default function HolidayManagement() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleActivateOrSaveEarly(row, true)}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
-                          Bật sớm ngay
+                          Enable now
                         </button>
                       )}
 
@@ -332,10 +332,10 @@ export default function HolidayManagement() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleActivateOrSaveEarly(row, false)}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-on-navy transition-colors hover:bg-navy-hover dark:bg-primary dark:text-on-primary disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground transition-colors hover:bg-navy-hover dark:bg-primary dark:text-primary-foreground disabled:opacity-50 cursor-pointer"
                         >
                           <Check className="h-3.5 w-3.5" />
-                          Lưu lịch
+                          Save schedule
                         </button>
                       )}
 
@@ -347,7 +347,7 @@ export default function HolidayManagement() {
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs font-semibold text-foreground-secondary transition-colors hover:bg-surface-tertiary hover:text-foreground disabled:opacity-50 cursor-pointer"
                         >
                           <Power className="h-3.5 w-3.5" />
-                          Tắt sớm
+                          Disable early
                         </button>
                       )}
                     </div>

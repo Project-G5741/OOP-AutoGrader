@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   SUMMARY_AUTO_RETURN_SECONDS,
@@ -109,6 +109,12 @@ describe('GachaCelestialStage rarity & Genshin summary helpers', () => {
       'src/components/student/MascotGachaModal.jsx',
       'src/components/student/GachaCelestialStage.jsx',
       'src/components/student/GachaThreeScene.jsx',
+      ...readdirSync(resolve(process.cwd(), 'src/components/student/gachaCelestial')).map(
+        (name) => `src/components/student/gachaCelestial/${name}`,
+      ),
+      ...readdirSync(resolve(process.cwd(), 'src/components/student/gachaThree')).map(
+        (name) => `src/components/student/gachaThree/${name}`,
+      ),
     ];
     const forbidden = /(linear-gradient|radial-gradient|conic-gradient|bg-gradient-|linearGradient|radialGradient)/;
 

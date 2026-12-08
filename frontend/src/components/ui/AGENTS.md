@@ -65,7 +65,7 @@ Reusable, role-agnostic UI building blocks shared across lecturer and student fl
 
 ### Button, Card, Select, DatePicker
 
-- Tailwind-styled, dark-mode aware via parent `dark` class on `<html>`
+- Filled `bg-primary` / `bg-navy` controls use `text-primary-foreground` / `text-navy-foreground` (maps to `--on-primary` / `--on-navy`). Do not use `text-on-primary` — that class is not the Tailwind token name and inherits low-contrast body text.
 - No external state management — controlled via props
 - `DatePicker` stores ISO `Y-m-d` (API) and shows `d.m.Y`; calendar-only (no free typing of invalid days)
 

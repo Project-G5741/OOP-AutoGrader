@@ -1,26 +1,56 @@
-export const MAX_STEPS = 44;
-/** Java `Integer.MAX_VALUE` — matches backend repeat_count cap. */
-export const MAX_REPEAT_COUNT = 2147483647;
+import {
+  NUMERIC_COMPARISON_MODES,
+  TEXT_COMPARISON_MODES,
+  coreTypeName,
+  isInstanceRef,
+  isIsoLocalDate,
+  isLocalDateType,
+  isPrimitiveNumericType,
+  isVoidReturn,
+  normalizeComparisonMode,
+  parseParamsArray,
+  parseScalarInput,
+  clampRepeatCount,
+} from './testcaseAuthoringTypes';
+import { readInstanceExpected } from './testcaseAuthoringObjectCheck';
+import {
+  constructorClassId,
+  constructorClassName,
+  isImplicitDefaultConstructor,
+  isOrdinaryRubricClassType,
+  isRubricEnumType,
+  selectedUnitTarget,
+  stepParameters,
+} from './testcaseAuthoringCatalog';
+import {
+  collectAncestorClassIds,
+  collectDescendantClassIds,
+} from './testcaseAuthoringHeritage';
 
-export function clampRepeatCount(raw) {
-  const parsed = Number.parseInt(String(raw ?? '').trim(), 10);
-  if (!Number.isFinite(parsed) || parsed < 1) {
-    return 1;
-  }
-  return Math.min(MAX_REPEAT_COUNT, parsed);
-}
-export const TEXT_COMPARISON_MODES = ['EXACT', 'TRIMMED', 'NORMALIZED_WHITESPACE'];
-export const NUMERIC_COMPARISON_MODES = ['EXACT', 'VALUE_ONLY'];
-
-const NUMERIC_TYPE_NAMES = new Set([
-  'byte', 'Byte', 'short', 'Short', 'int', 'Integer', 'long', 'Long',
-  'float', 'Float', 'double', 'Double',
-]);
-
-export function isPrimitiveNumericType(typeName) {
-  const core = coreTypeName(typeName);
-  return core != null && NUMERIC_TYPE_NAMES.has(core);
-}
+export {
+  FIELD_CLASS,
+  FIELD_CLASS_COMPACT,
+  MAX_REPEAT_COUNT,
+  MAX_STEPS,
+  NUMERIC_COMPARISON_MODES,
+  TEXT_COMPARISON_MODES,
+  clampRepeatCount,
+  comparisonModeLabel,
+  coreTypeName,
+  displayScalar,
+  isArrayOrListType,
+  isInstanceRef,
+  isIsoLocalDate,
+  isLocalDateType,
+  isPrimitiveNumericType,
+  isVoidReturn,
+  normalizeComparisonMode,
+  paramSignature,
+  parseParamsArray,
+  parseScalarInput,
+  serializeParamsArray,
+} from './testcaseAuthoringTypes';
+export { readInstanceExpected, readObjectCheck, writeObjectCheck } from './testcaseAuthoringObjectCheck';
 
 export function isNumericAssertion(assertion, step, catalog) {
   if (!assertion || !step || !catalog) return false;
@@ -42,21 +72,6 @@ export function comparisonModesForAssertion(assertion, step, catalog) {
   if (isNumericAssertion(assertion, step, catalog)) return NUMERIC_COMPARISON_MODES;
   return TEXT_COMPARISON_MODES;
 }
-
-/** @param {string} mode */
-export function normalizeComparisonMode(mode) {
-  if (mode === 'NUMERIC_VALUE') return 'VALUE_ONLY';
-  return mode;
-}
-
-export function comparisonModeLabel(mode) {
-  return normalizeComparisonMode(mode) ?? mode;
-}
-
-export const FIELD_CLASS =
-  'mt-1 w-full rounded border border-border bg-surface-secondary px-2 py-1.5 text-sm dark:text-white';
-export const FIELD_CLASS_COMPACT =
-  'w-full rounded border border-border bg-surface-secondary px-2 py-1 text-sm dark:text-white';
 
 export function emptyInvocation() {
   return {
@@ -408,701 +423,40 @@ export function normalizeTestcaseForApi(tc) {
   };
 }
 
-export function coreTypeName(typeName) {
-  if (!typeName || !String(typeName).trim()) return null;
-  let trimmed = String(typeName).trim();
-  if (trimmed.endsWith('[]')) return coreTypeName(trimmed.slice(0, -2));
-  const genericStart = trimmed.indexOf('<');
-  const genericEnd = trimmed.lastIndexOf('>');
-  if (genericStart > 0 && genericEnd > genericStart) {
-    return coreTypeName(trimmed.slice(genericStart + 1, genericEnd));
-  }
-  const dot = trimmed.lastIndexOf('.');
-  return dot < 0 ? trimmed : trimmed.slice(dot + 1);
-}
-
-const ISO_LOCAL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-export function isLocalDateType(typeName) {
-  return coreTypeName(typeName) === 'LocalDate';
-}
-
-export function isIsoLocalDate(value) {
-  if (typeof value !== 'string' || !ISO_LOCAL_DATE.test(value)) return false;
-  const [, yearText, monthText, dayText] = value.match(ISO_LOCAL_DATE);
-  const year = Number(yearText);
-  const month = Number(monthText);
-  const day = Number(dayText);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year
-    && date.getUTCMonth() === month - 1
-    && date.getUTCDate() === day;
-}
-
-export function isArrayOrListType(typeName) {
-  if (!typeName || !String(typeName).trim()) return false;
-  const trimmed = String(typeName).trim();
-  if (trimmed.endsWith('[]')) return true;
-  const raw = trimmed.includes('<') ? trimmed.slice(0, trimmed.indexOf('<')).trim() : trimmed;
-  const simple = coreTypeName(raw);
-  return ['List', 'ArrayList', 'LinkedList', 'Collection', 'Set', 'HashSet'].includes(simple);
-}
-
-export function isVoidReturn(returnType) {
-  return returnType == null || String(returnType).trim() === '' || String(returnType).trim().toLowerCase() === 'void';
-}
-
-export function isInstanceRef(value) {
-  return Boolean(value && typeof value === 'object' && typeof value.$instance === 'string');
-}
-
-export function parseParamsArray(paramsJson, count) {
-  let parsed;
-  try {
-    parsed = JSON.parse(paramsJson || '[]');
-  } catch {
-    parsed = [];
-  }
-  if (!Array.isArray(parsed)) parsed = [];
-  const values = [];
-  for (let i = 0; i < count; i += 1) {
-    values.push(parsed[i] === undefined ? null : parsed[i]);
-  }
-  return values;
-}
-
-export function serializeParamsArray(values) {
-  return JSON.stringify(values.map((value) => (value === undefined ? null : value)));
-}
-
-export function parseScalarInput(text) {
-  const trimmed = String(text ?? '').trim();
-  if (trimmed === '' || trimmed === 'null') return null;
-  if (trimmed === 'true') return true;
-  if (trimmed === 'false') return false;
-  if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
-  if (
-    (trimmed.startsWith('[') && trimmed.endsWith(']'))
-    || (trimmed.startsWith('{') && trimmed.endsWith('}'))
-  ) {
-    try {
-      return JSON.parse(trimmed);
-    } catch {
-      return trimmed;
-    }
-  }
-  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    try {
-      return JSON.parse(trimmed);
-    } catch {
-      return trimmed.slice(1, -1);
-    }
-  }
-  return trimmed;
-}
-
-export function displayScalar(value) {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
-}
-
-export function paramSignature(parameters) {
-  return (parameters || []).map((param) => param.dataType || '?').join(', ');
-}
-
-/** 'extends' | 'implements' | null — Call-as uses both; FIELD_STATE ancestors use Extends only. */
-function heritageRelationKind(relationTypeOption) {
-  const name = (relationTypeOption?.name || '').toLowerCase();
-  if (name.includes('realiz') || name.includes('implement')) return 'implements';
-  if (name.includes('inherit') || name.includes('extend') || name.includes('general')) return 'extends';
-  return null;
-}
-
-function buildChildrenByParentId(relations, relationTypeOptions, kinds = null) {
-  const allowed = kinds == null ? null : new Set(kinds);
-  const childrenByParentId = new Map();
-  (relations || []).forEach((relation) => {
-    const option = (relationTypeOptions || []).find((item) => item.id === relation.relationTypeId);
-    const kind = heritageRelationKind(option);
-    if (!kind) return;
-    if (allowed && !allowed.has(kind)) return;
-    const parentId = relation.targetClassId;
-    const childId = relation.sourceClassId;
-    if (!parentId || !childId) return;
-    if (!childrenByParentId.has(parentId)) childrenByParentId.set(parentId, new Set());
-    childrenByParentId.get(parentId).add(childId);
-  });
-  return childrenByParentId;
-}
-
-function collectDescendantClassIds(rootClassId, childrenByParentId) {
-  const descendants = new Set();
-  const stack = [...(childrenByParentId.get(rootClassId) || [])];
-  while (stack.length > 0) {
-    const id = stack.pop();
-    if (descendants.has(id)) continue;
-    descendants.add(id);
-    (childrenByParentId.get(id) || []).forEach((childId) => stack.push(childId));
-  }
-  return descendants;
-}
-
-function buildParentsByChildId(childrenByParentId) {
-  const parentsByChildId = new Map();
-  (childrenByParentId || new Map()).forEach((children, parentId) => {
-    (children || []).forEach((childId) => {
-      if (!parentsByChildId.has(childId)) parentsByChildId.set(childId, new Set());
-      parentsByChildId.get(childId).add(parentId);
-    });
-  });
-  return parentsByChildId;
-}
-
-/** Extends/Implements ancestors of a class (not including itself). */
-export function collectAncestorClassIds(rootClassId, childrenByParentId) {
-  const parentsByChildId = buildParentsByChildId(childrenByParentId);
-  const ancestors = new Set();
-  const stack = [...(parentsByChildId.get(rootClassId) || [])];
-  while (stack.length > 0) {
-    const id = stack.pop();
-    if (ancestors.has(id)) continue;
-    ancestors.add(id);
-    (parentsByChildId.get(id) || []).forEach((parentId) => stack.push(parentId));
-  }
-  return ancestors;
-}
-
-/** Call-as picker options for a named receiver’s concrete class. */
-export function callAsOptionsForReceiver(receiverClassName, catalog) {
-  const receiverId = catalog?.classIdByName?.get(receiverClassName);
-  if (!receiverId) return [];
-  const ancestorIds = collectAncestorClassIds(receiverId, catalog.childrenByParentId || new Map());
-  const nameById = new Map();
-  (catalog.classIdByName || new Map()).forEach((id, name) => {
-    nameById.set(id, name);
-  });
-  return [...ancestorIds]
-    .map((id) => ({ id, name: nameById.get(id) }))
-    .filter((option) => option.name)
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** True when an instance’s class is the method’s declaring class or a subclass/implementor. */
-export function namedInstanceMatchesMethodReceiver(instanceClassName, methodClassName, catalog) {
-  if (!instanceClassName || !methodClassName) return false;
-  if (coreTypeName(instanceClassName) === coreTypeName(methodClassName)) return true;
-  const methodClassId = catalog?.classIdByName?.get(coreTypeName(methodClassName));
-  const instanceClassId = catalog?.classIdByName?.get(coreTypeName(instanceClassName));
-  if (!methodClassId || !instanceClassId) return false;
-  const descendants = collectDescendantClassIds(
-    methodClassId,
-    catalog.childrenByParentId || new Map(),
-  );
-  return descendants.has(instanceClassId);
-}
-
-/** Whether a named instance's concrete class can be passed where the parameter type is expected. */
-export function namedInstanceMatchesParamType(instanceClassName, paramDataType, catalog) {
-  const paramCore = coreTypeName(paramDataType);
-  const instanceCore = coreTypeName(instanceClassName);
-  if (!paramCore || !instanceCore) return false;
-  if (paramCore === instanceCore) return true;
-  const paramClassId = catalog?.classIdByName?.get(paramCore);
-  const instanceClassId = catalog?.classIdByName?.get(instanceCore);
-  if (!paramClassId || !instanceClassId) return false;
-  const descendants = collectDescendantClassIds(
-    paramClassId,
-    catalog.childrenByParentId || new Map(),
-  );
-  return descendants.has(instanceClassId);
-}
-
-function declaringTypeKey(declaringTypeId, declaringTypeOptions) {
-  const opt = (declaringTypeOptions || []).find((item) => item.id === declaringTypeId);
-  return (opt?.name || '').trim().toLowerCase();
-}
-
-/** Concrete classes only — excludes interface/enum/annotation shells and abstract classes. */
-export function isConcreteRubricClass(cls, declaringTypeOptions = []) {
-  if (!cls) return false;
-  if (cls.isAbstract) return false;
-  const typeKey = declaringTypeKey(cls.declaringTypeId, declaringTypeOptions);
-  if (typeKey === 'interface' || typeKey === 'enum' || typeKey === 'annotation') {
-    return false;
-  }
-  return true;
-}
-
-export function buildMemberCatalog(
-  challenge,
-  relationTypeOptions = [],
-  declaringTypeOptions = [],
-) {
-  const classes = challenge?.classes || [];
-  const classNames = new Set(classes.map((cls) => cls.name).filter(Boolean));
-  const classIdByName = new Map();
-  classes.forEach((cls) => {
-    if (cls.name) classIdByName.set(cls.name, cls.id);
-  });
-  const childrenByParentId = buildChildrenByParentId(challenge?.relations, relationTypeOptions);
-  const extendsChildrenByParentId = buildChildrenByParentId(
-    challenge?.relations,
-    relationTypeOptions,
-    ['extends'],
-  );
-  const constructors = [];
-  const methods = [];
-  const fields = [];
-  const noArgClassIds = new Set();
-
-  classes.forEach((cls) => {
-    const concreteClass = isConcreteRubricClass(cls, declaringTypeOptions);
-    (cls.constructors || []).forEach((ctor) => {
-      if (!concreteClass) return;
-      const parameters = ctor.parameters || [];
-      const isNoArg = parameters.length === 0;
-      if (isNoArg) noArgClassIds.add(cls.id);
-      constructors.push({
-        id: ctor.id,
-        classId: cls.id,
-        className: cls.name,
-        label: `${cls.name}(${paramSignature(parameters)})`,
-        parameters,
-        isNoArg,
-      });
-    });
-    (cls.methods || []).forEach((method) => {
-      if (!concreteClass || method.isAbstract) return;
-      const parameters = method.parameters || [];
-      methods.push({
-        id: method.id,
-        classId: cls.id,
-        className: cls.name,
-        name: method.name,
-        label: `${cls.name}.${method.name}(${paramSignature(parameters)})`,
-        parameters,
-        returnType: method.returnType,
-        isStatic: !!method.isStatic,
-        isAbstract: false,
-      });
-    });
-    (cls.fields || []).forEach((field) => {
-      fields.push({
-        id: field.id,
-        classId: cls.id,
-        className: cls.name,
-        name: field.name,
-        dataType: field.dataType,
-        label: `${cls.name}.${field.name}`,
-      });
-    });
-  });
-
-  const enumClassNames = new Set();
-  classes.forEach((cls) => {
-    if (!cls.name) return;
-    if (declaringTypeKey(cls.declaringTypeId, declaringTypeOptions) === 'enum') {
-      enumClassNames.add(cls.name);
-    }
-  });
-
-  const classNameById = new Map();
-  const concreteClasses = [];
-  classes.forEach((cls) => {
-    if (!cls?.id || !cls.name) return;
-    classNameById.set(cls.id, cls.name);
-    if (isConcreteRubricClass(cls, declaringTypeOptions)) {
-      concreteClasses.push({ id: cls.id, name: cls.name });
-    }
-  });
-
-  return {
-    classNames,
-    enumClassNames,
-    classIdByName,
-    classNameById,
-    concreteClasses,
-    childrenByParentId,
-    extendsChildrenByParentId,
-    noArgClassIds,
-    constructors,
-    methods,
-    fields,
-    constructorsById: new Map(constructors.map((item) => [item.id, item])),
-    methodsById: new Map(methods.map((item) => [item.id, item])),
-    fieldsById: new Map(fields.map((item) => [item.id, item])),
-  };
-}
-
-export function isRubricClassType(typeName, catalog) {
-  const core = coreTypeName(typeName);
-  return Boolean(core && catalog.classNames.has(core));
-}
-
-/** Rubric ENUM type names — constant-name literals, not named instances. */
-export function isRubricEnumType(typeName, catalog) {
-  const core = coreTypeName(typeName);
-  return Boolean(core && catalog?.enumClassNames?.has(core));
-}
-
-/** Ordinary (non-enum) rubric class — requires Named instance / equals(). */
-export function isOrdinaryRubricClassType(typeName, catalog) {
-  return isRubricClassType(typeName, catalog) && !isRubricEnumType(typeName, catalog);
-}
-
-export function hasRubricClassArgument(parameters, catalog) {
-  return (parameters || []).some((param) => isOrdinaryRubricClassType(param.dataType, catalog));
-}
-
-export function unitMemberBlockedReason(target, catalog) {
-  if (!target) return null;
-  if (hasRubricClassArgument(target.parameters, catalog)) {
-    return 'Object arguments belong in Composition.';
-  }
-  return null;
-}
-
-function methodSignatureKey(method) {
-  return `${method?.name || ''}|${paramSignature(method?.parameters)}`;
-}
-
-/** Ordered Extends chain: context class, then parents toward the root (Object never included). */
-function orderedExtendsChain(contextClassId, catalog) {
-  if (!contextClassId) return [];
-  const parentsByChildId = buildParentsByChildId(catalog.extendsChildrenByParentId || new Map());
-  const chain = [contextClassId];
-  const seen = new Set([contextClassId]);
-  let current = contextClassId;
-  while (true) {
-    const parents = [...(parentsByChildId.get(current) || [])];
-    if (parents.length === 0) break;
-    const parentId = parents[0];
-    if (seen.has(parentId)) break;
-    seen.add(parentId);
-    chain.push(parentId);
-    current = parentId;
-  }
-  return chain;
-}
-
-/**
- * Concrete non-abstract methods for a context class: own + Extends ancestors.
- * Closer declarations hide farther same-signature ancestors (R6).
- */
-export function methodsForContextClass(contextClassId, catalog) {
-  if (!contextClassId) return [];
-  const seenSignatures = new Set();
-  const result = [];
-  orderedExtendsChain(contextClassId, catalog).forEach((ownerId) => {
-    (catalog.methods || []).forEach((method) => {
-      if (method.classId !== ownerId) return;
-      const signature = methodSignatureKey(method);
-      if (seenSignatures.has(signature)) return;
-      seenSignatures.add(signature);
-      result.push(method);
-    });
-  });
-  return result;
-}
-
-export function preferredConstructorForClass(classId, catalog) {
-  const ctors = (catalog.constructors || []).filter((ctor) => ctor.classId === classId);
-  if (ctors.length === 0) return null;
-  const noArg = ctors.find((ctor) => ctor.isNoArg);
-  if (noArg) return noArg;
-  return [...ctors].sort((a, b) => (a.parameters?.length || 0) - (b.parameters?.length || 0))[0];
-}
-
-/** Unit member options grouped by context class (optgroups). */
-export function unitSelectableGroups(catalog) {
-  const classes = [...(catalog.concreteClasses || [])].sort((a, b) => a.name.localeCompare(b.name));
-  return classes
-    .map((cls) => {
-      const constructors = (catalog.constructors || [])
-        .filter((ctor) => ctor.classId === cls.id)
-        .map((ctor) => ({
-          ...ctor,
-          kind: 'CONSTRUCTOR',
-          contextClassId: cls.id,
-          contextClassName: cls.name,
-          unitKey: `CONSTRUCTOR:${ctor.id}`,
-        }))
-        .filter((item) => !unitMemberBlockedReason(item, catalog));
-      const preferredCtor = preferredConstructorForClass(cls.id, catalog);
-      const methods = methodsForContextClass(cls.id, catalog)
-        .map((method) => {
-          const inherited = method.classId !== cls.id;
-          if (inherited && !preferredCtor) return null;
-          return {
-            ...method,
-            kind: 'METHOD',
-            contextClassId: cls.id,
-            contextClassName: cls.name,
-            receiverConstructorId: inherited ? preferredCtor.id : null,
-            unitKey: `METHOD:${method.id}@${cls.id}`,
-          };
-        })
-        .filter(Boolean)
-        .filter((item) => !unitMemberBlockedReason(item, catalog));
-      const items = [...constructors, ...methods];
-      if (items.length === 0) return null;
-      return { classId: cls.id, className: cls.name, items };
-    })
-    .filter(Boolean);
-}
-
-export function selectedUnitTarget(step, catalog) {
-  if (!step) return null;
-  if (step.invocationKind === 'CONSTRUCTOR') {
-    const ctor = catalog.constructorsById.get(step.constructorId);
-    return ctor
-      ? {
-          ...ctor,
-          kind: 'CONSTRUCTOR',
-          contextClassId: ctor.classId,
-          contextClassName: ctor.className,
-          unitKey: `CONSTRUCTOR:${ctor.id}`,
-        }
-      : null;
-  }
-  const method = catalog.methodsById.get(step.methodId);
-  if (!method) return null;
-  let contextClassId = method.classId;
-  if (step.receiverConstructorId) {
-    const receiverCtor = catalog.constructorsById.get(step.receiverConstructorId);
-    if (receiverCtor?.classId) contextClassId = receiverCtor.classId;
-  }
-  const contextClassName = catalog.classNameById?.get(contextClassId) || method.className;
-  return {
-    ...method,
-    kind: 'METHOD',
-    contextClassId,
-    contextClassName,
-    receiverConstructorId: step.receiverConstructorId || null,
-    unitKey: `METHOD:${method.id}@${contextClassId}`,
-  };
-}
-
-export function applyUnitTarget(step, key, catalog) {
-  const raw = String(key || '');
-  const colon = raw.indexOf(':');
-  const kind = colon >= 0 ? raw.slice(0, colon) : '';
-  const rest = colon >= 0 ? raw.slice(colon + 1) : '';
-  if (kind === 'CONSTRUCTOR') {
-    const id = rest;
-    const ctor = catalog.constructorsById.get(id);
-    return {
-      ...step,
-      invocationKind: 'CONSTRUCTOR',
-      constructorId: id || null,
-      methodId: null,
-      instanceName: '',
-      receiverConstructorId: null,
-      receiverParams: '[]',
-      dispatchClassId: null,
-      params: serializeParamsArray(parseParamsArray('[]', ctor?.parameters?.length || 0)),
-    };
-  }
-  const at = rest.indexOf('@');
-  const id = at >= 0 ? rest.slice(0, at) : rest;
-  const contextClassId = at >= 0 ? rest.slice(at + 1) : null;
-  const method = catalog.methodsById.get(id);
-  const inherited = Boolean(method && contextClassId && method.classId !== contextClassId);
-  const preferredCtor = inherited ? preferredConstructorForClass(contextClassId, catalog) : null;
-  return {
-    ...step,
-    invocationKind: 'METHOD',
-    methodId: id || null,
-    constructorId: null,
-    instanceName: '',
-    receiverConstructorId: preferredCtor?.id || null,
-    receiverParams: preferredCtor
-      ? serializeParamsArray(parseParamsArray('[]', preferredCtor.parameters?.length || 0))
-      : '[]',
-    dispatchClassId: null,
-    params: serializeParamsArray(parseParamsArray('[]', method?.parameters?.length || 0)),
-  };
-}
-
-export const IMPLICIT_DEFAULT_PREFIX = 'default:';
-
-export function implicitDefaultConstructorKey(classId) {
-  return `${IMPLICIT_DEFAULT_PREFIX}${classId}`;
-}
-
-export function isImplicitDefaultConstructor(step) {
-  return step?.invocationKind === 'CONSTRUCTOR' && !step.constructorId && Boolean(step.dispatchClassId);
-}
-
-export function implicitDefaultConstructorOptions(catalog) {
-  return (catalog?.concreteClasses || []).filter((cls) => !catalog.noArgClassIds?.has(cls.id));
-}
-
-export function constructorClassName(step, catalog) {
-  if (!step || step.invocationKind !== 'CONSTRUCTOR') return null;
-  if (step.constructorId) {
-    return catalog.constructorsById.get(step.constructorId)?.className || null;
-  }
-  return catalog.classNameById?.get(step.dispatchClassId) || null;
-}
-
-export function constructorClassId(step, catalog) {
-  if (!step || step.invocationKind !== 'CONSTRUCTOR') return null;
-  if (step.constructorId) {
-    return catalog.constructorsById.get(step.constructorId)?.classId ?? null;
-  }
-  return step.dispatchClassId || null;
-}
-
-export function stepParameters(step, catalog) {
-  if (step?.invocationKind === 'CONSTRUCTOR') {
-    if (isImplicitDefaultConstructor(step)) return [];
-    return catalog.constructorsById.get(step.constructorId)?.parameters || [];
-  }
-  return catalog.methodsById.get(step.methodId)?.parameters || [];
-}
-
-function escapeRegex(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export function isSyntheticParameterName(name) {
-  return !name?.trim() || /^arg\d+$/i.test(name.trim());
-}
-
-function splitParamList(segment) {
-  const parts = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < segment.length; i += 1) {
-    const char = segment[i];
-    if (char === '<') depth += 1;
-    else if (char === '>') depth = Math.max(0, depth - 1);
-    else if (char === ',' && depth === 0) {
-      parts.push(segment.slice(start, i).trim());
-      start = i + 1;
-    }
-  }
-  parts.push(segment.slice(start).trim());
-  return parts.filter(Boolean);
-}
-
-function nameFromParamDeclaration(decl) {
-  const trimmed = decl.replace(/\.\.\./g, ' ').trim();
-  if (!trimmed) return null;
-  const tokens = trimmed.split(/\s+/).filter(Boolean);
-  if (tokens.length < 2) return null;
-  const last = tokens[tokens.length - 1];
-  return last.replace(/\[\]$/g, '');
-}
-
-function parseParameterNamesFromParamSegment(segment, expectedCount) {
-  const names = splitParamList(segment).map(nameFromParamDeclaration).filter(Boolean);
-  return names.length === expectedCount ? names : null;
-}
-
-function sourceTexts(referenceSources) {
-  return (referenceSources || [])
-    .map((entry) => (typeof entry === 'string' ? entry : entry?.source))
-    .filter((text) => text && text.trim());
-}
-
-function findConstructorParamNames(source, className, expectedCount) {
-  const pattern = new RegExp(`\\b${escapeRegex(className)}\\s*\\(([^)]*)\\)`, 'g');
-  let match = pattern.exec(source);
-  while (match) {
-    const names = parseParameterNamesFromParamSegment(match[1], expectedCount);
-    if (names) return names;
-    match = pattern.exec(source);
-  }
-  return null;
-}
-
-function findMethodParamNames(source, className, methodName, expectedCount) {
-  const patterns = [
-    new RegExp(`\\b${escapeRegex(className)}\\s*\\.\\s*${escapeRegex(methodName)}\\s*\\(([^)]*)\\)`, 'g'),
-    new RegExp(`\\b${escapeRegex(methodName)}\\s*\\(([^)]*)\\)`, 'g'),
-  ];
-  for (const pattern of patterns) {
-    let match = pattern.exec(source);
-    while (match) {
-      const names = parseParameterNamesFromParamSegment(match[1], expectedCount);
-      if (names) return names;
-      match = pattern.exec(source);
-    }
-  }
-  return null;
-}
-
-export function parameterNamesFromReference(referenceSources, className, invocationKind, methodName, expectedCount) {
-  if (!className || !expectedCount) return null;
-  for (const source of sourceTexts(referenceSources)) {
-    const names = invocationKind === 'CONSTRUCTOR'
-      ? findConstructorParamNames(source, className, expectedCount)
-      : findMethodParamNames(source, className, methodName, expectedCount);
-    if (names) return names;
-  }
-  for (const entry of referenceSources || []) {
-    if (typeof entry === 'object' && entry?.className === className && entry?.source?.trim()) {
-      const names = invocationKind === 'CONSTRUCTOR'
-        ? findConstructorParamNames(entry.source, className, expectedCount)
-        : findMethodParamNames(entry.source, className, methodName, expectedCount);
-      if (names) return names;
-    }
-  }
-  return null;
-}
-
-export function parametersForDisplay(rawParameters, context = {}) {
-  const params = rawParameters || [];
-  if (!params.length) return params;
-  if (!params.some((param) => isSyntheticParameterName(param.name))) {
-    return params;
-  }
-  const parsed = parameterNamesFromReference(
-    context.referenceSources,
-    context.className,
-    context.invocationKind,
-    context.methodName,
-    params.length,
-  );
-  if (!parsed) return params;
-  return params.map((param, index) => (
-    isSyntheticParameterName(param.name) && parsed[index]
-      ? { ...param, name: parsed[index] }
-      : param
-  ));
-}
-
-export function displayStepParameters(step, catalog, referenceSources = []) {
-  const raw = stepParameters(step, catalog);
-  if (step?.invocationKind === 'CONSTRUCTOR') {
-    const ctor = catalog.constructorsById.get(step.constructorId);
-    return parametersForDisplay(raw, {
-      referenceSources,
-      className: ctor?.className,
-      invocationKind: 'CONSTRUCTOR',
-      methodName: null,
-    });
-  }
-  const method = catalog.methodsById.get(step.methodId);
-  return parametersForDisplay(raw, {
-    referenceSources,
-    className: method?.className,
-    invocationKind: 'METHOD',
-    methodName: method?.name,
-  });
-}
-
-export function parameterFieldLabel(param, index) {
-  const type = param.dataType || '?';
-  if (param.name && !isSyntheticParameterName(param.name)) {
-    return `${param.name}: ${type}`;
-  }
-  return `${type} (parameter ${index + 1})`;
-}
+export {
+  collectAncestorClassIds,
+  namedInstanceMatchesMethodReceiver,
+  namedInstanceMatchesParamType,
+  callAsOptionsForReceiver,
+} from './testcaseAuthoringHeritage';
+export {
+  IMPLICIT_DEFAULT_PREFIX,
+  applyUnitTarget,
+  buildMemberCatalog,
+  constructorClassId,
+  constructorClassName,
+  hasRubricClassArgument,
+  implicitDefaultConstructorKey,
+  implicitDefaultConstructorOptions,
+  isConcreteRubricClass,
+  isImplicitDefaultConstructor,
+  isOrdinaryRubricClassType,
+  isRubricClassType,
+  isRubricEnumType,
+  methodsForContextClass,
+  preferredConstructorForClass,
+  selectedUnitTarget,
+  stepParameters,
+  unitMemberBlockedReason,
+  unitSelectableGroups,
+} from './testcaseAuthoringCatalog';
+export {
+  displayStepParameters,
+  isSyntheticParameterName,
+  parameterFieldLabel,
+  parameterNamesFromReference,
+  parametersForDisplay,
+} from './testcaseAuthoringParams';
 
 export function isObjectReturnStep(step, catalog) {
   if (!step) return false;
@@ -1210,39 +564,6 @@ export function compositionNameRole(step, catalog) {
     return isOrdinaryRubricClassType(method.returnType, catalog) ? 'product' : null;
   }
   return 'receiver';
-}
-
-export function readObjectCheck(expectedValue) {
-  try {
-    const node = JSON.parse(expectedValue || '');
-    if (node && typeof node === 'object' && typeof node.$objectCheck === 'string') {
-      if (node.$objectCheck === 'EQUALS') {
-        return {
-          kind: 'EQUALS',
-          fields: {},
-          instance: typeof node.$instance === 'string' ? node.$instance : '',
-        };
-      }
-      return null;
-    }
-  } catch {
-    // scalar expected values are not object checks
-  }
-  return null;
-}
-
-export function writeObjectCheck(kind, { instance = '' } = {}) {
-  return JSON.stringify({ $objectCheck: 'EQUALS', $instance: instance });
-}
-
-export function readInstanceExpected(expectedValue) {
-  try {
-    const node = JSON.parse(expectedValue || '');
-    if (isInstanceRef(node)) return node.$instance;
-  } catch {
-    // scalar
-  }
-  return null;
 }
 
 export function unitTargetKey(step, catalog = null) {

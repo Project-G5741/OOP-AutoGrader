@@ -26,7 +26,7 @@ Screen-level containers: authentication, role dashboards, and in-dashboard secti
 | `UserManagement.jsx` | User CRUD (live API) |
 | `TermManagement.jsx` | Lecturer term year create, optional copy labs from current quarter, sync labs into selected quarter (from all other quarters), current-term flag, student enrollment, Excel import, email current-quarter roster |
 | `SubmissionManagement.jsx` | Solution/lab structure + operational testcase authoring (`SolutionManagement.jsx` → `/api/lecturer/labs`; Copy lab from previous current quarter) |
-| `HolidayManagement.jsx` | **Admin**-only **Holidays** nav tab (`/lecturer-holidays`): early holiday activation (`Bật sớm ngay` or custom `earlyStartDate` → `endDate` via `DatePicker`) with automatic expiration once `todayIso > endDate` |
+| `HolidayManagement.jsx` | **Admin**-only **Holidays** nav tab (`/lecturer-holidays`): early holiday activation (`Enable now` or custom `earlyStartDate` → `endDate` via `DatePicker`) with automatic expiration once `todayIso > endDate`. UI copy is English. |
 | `GachaManagement.jsx` | **Admin**-only **Gacha** nav tab (`/lecturer-gacha`): unified Gacha command center merging **Players & Inventory** (crystals, roll tickets, points, `Crystal Wheel` / `Egg Smash` pity editors, single/bulk currency + pet distribution, and full per-user pet CRUD) with **Drop Rates & Pity** (`DropRateManagement.jsx`, reachable directly via `?tab=rates`) |
 | `DropRateManagement.jsx` | Sub-panel inside `GachaManagement.jsx`: configure and reset item drop rates & pity thresholds for `Crystal Wheel` (Gacha) and `Egg Smash` |
 

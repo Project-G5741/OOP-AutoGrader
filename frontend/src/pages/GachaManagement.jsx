@@ -689,7 +689,7 @@ export default function GachaManagement() {
             onClick={() => switchView('players')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
               activeView === 'players'
-                ? 'bg-navy text-on-navy dark:bg-primary dark:text-on-primary'
+                ? 'bg-navy text-navy-foreground dark:bg-primary dark:text-primary-foreground'
                 : 'text-foreground-secondary hover:bg-surface-secondary hover:text-foreground'
             }`}
           >
@@ -701,7 +701,7 @@ export default function GachaManagement() {
             onClick={() => switchView('rates')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
               activeView === 'rates'
-                ? 'bg-navy text-on-navy dark:bg-primary dark:text-on-primary'
+                ? 'bg-navy text-navy-foreground dark:bg-primary dark:text-primary-foreground'
                 : 'text-foreground-secondary hover:bg-surface-secondary hover:text-foreground'
             }`}
           >
@@ -765,7 +765,7 @@ export default function GachaManagement() {
                 <button
                   type="button"
                   onClick={() => openDistributeModal(null)}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                   Distribute / Compensate
@@ -814,7 +814,7 @@ export default function GachaManagement() {
                         }}
                         className={`rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
                           scopeFilter === tab.id
-                            ? 'bg-primary text-on-primary'
+                            ? 'bg-primary text-primary-foreground'
                             : 'text-foreground-secondary hover:text-foreground'
                         }`}
                       >
@@ -1135,7 +1135,7 @@ export default function GachaManagement() {
                   type="button"
                   disabled={mutatingUser || !walletDirty}
                   onClick={handleSaveWallet}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
                 >
                   <Check className="h-3.5 w-3.5" />
                   Save Wallet
@@ -1286,7 +1286,7 @@ export default function GachaManagement() {
                   type="button"
                   disabled={mutatingUser || !addMascotId}
                   onClick={handleAddSingleUserPet}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                   Add
@@ -1386,7 +1386,7 @@ export default function GachaManagement() {
                           type="button"
                           disabled={mutatingUser || !editTargetMascotId}
                           onClick={() => handleSaveEditedPet(pet.mascotId)}
-                          className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Save
@@ -1680,7 +1680,7 @@ export default function GachaManagement() {
                         onClick={() => setDistTierFilter(tier)}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           distTierFilter === tier
-                            ? 'bg-primary text-on-primary'
+                            ? 'bg-primary text-primary-foreground'
                             : 'bg-surface-secondary text-foreground-secondary hover:text-foreground'
                         }`}
                       >
@@ -1780,7 +1780,7 @@ export default function GachaManagement() {
                     || !hasAnyDistPayload
                   }
                   onClick={handleSubmitDistribute}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
                 >
                   <Check className="h-4 w-4" />
                   Apply

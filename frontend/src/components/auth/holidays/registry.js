@@ -23,7 +23,7 @@ export { DefaultBackgroundScene };
  * Registry of the 7 Major Holiday Login Designs:
  * - Background Scene component (`Scene`) rendered in `LoginBackground.jsx`
  * - Login Pop-up metadata (`kicker`, `KickerIcon`, `popupTokens`) applied strictly
- *   on the Login / Auth screens ("Theme chỉ có ngoài login thôi")
+ *   on the Login / Auth screens (login-only theme)
  * - Session-wide particle & corner animation configuration (`sessionEffects`)
  *   rendered across the entire web session via `SessionHolidayEffects.jsx`.
  */
@@ -31,7 +31,7 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   halloween: {
     id: 'halloween',
     name: 'Halloween (31/10)',
-    kicker: 'ĐÊM HỘI HALLOWEEN · 31/10',
+    kicker: 'HALLOWEEN NIGHT · 31/10',
     KickerIcon: Ghost,
     Scene: HalloweenScene,
     sessionEffects: {
@@ -65,8 +65,8 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   christmas: {
     id: 'christmas',
-    name: 'Noel · Giáng Sinh (24–25/12)',
-    kicker: 'GIÁNG SINH AN LÀNH · 24 - 25/12',
+    name: 'Christmas (24–25/12)',
+    kicker: 'MERRY CHRISTMAS · 24–25/12',
     KickerIcon: TreeEvergreen,
     Scene: ChristmasScene,
     sessionEffects: {
@@ -100,7 +100,7 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   'new-year': {
     id: 'new-year',
-    name: 'Tết Dương Lịch (01/01)',
+    name: 'New Year (01/01)',
     kicker: 'HAPPY NEW YEAR · 01/01',
     KickerIcon: Sparkle,
     Scene: NewYearScene,
@@ -135,8 +135,8 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   'tet-nguyen-dan': {
     id: 'tet-nguyen-dan',
-    name: 'Tết Nguyên Đán (Âm Lịch)',
-    kicker: 'CHÚC MỪNG NĂM MỚI · TẾT NGUYÊN ĐÁN',
+    name: 'Lunar New Year',
+    kicker: 'HAPPY LUNAR NEW YEAR',
     KickerIcon: FlowerLotus,
     Scene: TetNguyenDanScene,
     sessionEffects: {
@@ -170,8 +170,8 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   'reunification-labor': {
     id: 'reunification-labor',
-    name: 'Tết Lao Động (30/04 – 01/05)',
-    kicker: 'QUỐC TẾ LAO ĐỘNG · 30/04 - 01/05',
+    name: 'Reunification & Labor Day (30/04 – 01/05)',
+    kicker: 'LABOR DAY · 30/04 – 01/05',
     KickerIcon: FlagBanner,
     Scene: LaborDayScene,
     sessionEffects: {
@@ -205,8 +205,8 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   'childrens-day': {
     id: 'childrens-day',
-    name: 'Tết Thiếu Nhi (01/06)',
-    kicker: 'TẾT THIẾU NHI · 01/06',
+    name: "Children's Day (01/06)",
+    kicker: "CHILDREN'S DAY · 01/06",
     KickerIcon: Balloon,
     Scene: ChildrensDayScene,
     sessionEffects: {
@@ -240,8 +240,8 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
   },
   'mid-autumn': {
     id: 'mid-autumn',
-    name: 'Tết Trung Thu (15/08 ÂL)',
-    kicker: 'ĐÊM HỘI TRĂNG RẰM · 15/08 ÂL',
+    name: 'Mid-Autumn Festival (15/08 lunar)',
+    kicker: 'MID-AUTUMN FESTIVAL · 15/08 LUNAR',
     KickerIcon: MoonStars,
     Scene: MidAutumnScene,
     sessionEffects: {
@@ -277,7 +277,7 @@ export const HOLIDAY_BACKGROUND_REGISTRY = {
 
 export const DEFAULT_HOLIDAY_ENTRY = {
   id: 'default',
-  name: 'Mặc định (Không lễ)',
+  name: 'Default (no holiday)',
   kicker: 'EIU · SCIT',
   KickerIcon: GraduationCap,
   Scene: DefaultBackgroundScene,
