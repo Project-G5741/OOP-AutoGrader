@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Home, Users, FolderKanban, BarChart3, ClipboardList, CalendarDays, Menu, X, Table2, MessageSquarePlus, Trophy, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { Home, Users, FolderKanban, BarChart3, ClipboardList, CalendarDays, Menu, X, Table2, MessageSquarePlus, Trophy, Sparkles, Zap, Gem } from 'lucide-react';
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -12,8 +12,9 @@ const navItems = [
   { id: 'projects', label: 'Solution', icon: FolderKanban },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'feedback', label: 'Feedback', icon: MessageSquarePlus },
+  { id: 'blitzBank', label: 'Blitz Bank', icon: Zap },
   { id: 'holidays', label: 'Holidays', icon: Sparkles, adminOnly: true },
-  { id: 'dropRates', label: 'Drop Rates', icon: SlidersHorizontal, adminOnly: true },
+  { id: 'gacha', label: 'Gacha', icon: Gem, adminOnly: true },
 ];
 
 function NavButton({ id, label, icon: Icon, active, onClick, onPrefetch, fullWidth = false, className = '', pillId = 'desktop-nav-pill' }) {
@@ -24,7 +25,7 @@ function NavButton({ id, label, icon: Icon, active, onClick, onPrefetch, fullWid
       onClick={() => onClick(id)}
       onMouseEnter={() => onPrefetch?.(id)}
       onFocus={() => onPrefetch?.(id)}
-      className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm transition-colors min-h-11 shrink-0 cursor-pointer ${
+      className={`relative flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm transition-colors min-h-11 shrink-0 cursor-pointer ${
         fullWidth ? 'w-full gap-3 px-4 py-3' : ''
       } ${
         isActive
@@ -130,11 +131,11 @@ export default function NavBar({
       )}
 
       <div
-        className={`flex w-full min-w-0 flex-wrap items-center gap-2 ${
+        className={`flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto ${
           trailing ? 'justify-between' : rowAlign
         } ${collapse ? 'hidden lg:flex' : 'flex'}`}
       >
-        <nav className={`flex min-w-0 flex-wrap items-center gap-2 ${trailing ? 'justify-start' : rowAlign}`}>
+        <nav className={`flex min-w-0 flex-nowrap items-center gap-1 ${trailing ? 'justify-start' : rowAlign}`}>
           {visibleItems.map(({ id, label, icon }) => (
             <NavButton
               key={id}

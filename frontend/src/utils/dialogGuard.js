@@ -81,7 +81,3 @@ export function installBrowserDialogGuard(force = false) {
 
   isGuardInstalled = true;
 }
-
-export function isBrowserDialogGuardInstalled() {
-  return isGuardInstalled;
-}

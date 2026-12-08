@@ -2,6 +2,7 @@ package com.eiu.capstone.backend.desktop;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -126,7 +127,22 @@ public class DesktopPackBootstrapService {
     }
 
     public void clearImportFingerprint() throws IOException {
-        Files.deleteIfExists(fingerprintFile);
+        FileSystemException lastLock = null;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            try {
+                Files.deleteIfExists(fingerprintFile);
+                return;
+            } catch (FileSystemException ex) {
+                lastLock = ex;
+                try {
+                    Thread.sleep(40L * (attempt + 1));
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
+            }
+        }
+        throw lastLock;
     }
 
     /**

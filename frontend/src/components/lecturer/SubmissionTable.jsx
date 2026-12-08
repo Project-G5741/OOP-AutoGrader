@@ -8,33 +8,37 @@ import { PILLAR_EXPORT_COLUMNS, formatPillarScore } from './pillarScoreColumns';
 
 const HEADER_CLASS = 'px-4 py-3 text-left text-sm font-medium text-foreground-secondary';
 
+const MUTED_WELL = 'bg-surface-secondary text-foreground-secondary';
+
 const SUMMARY_ITEMS = [
   {
     key: 'studentsSubmitted',
     label: 'Submitted',
     icon: SealCheck,
-    accent: 'bg-success-bg text-success-text',
+    accent: MUTED_WELL,
     format: (summary) => formatNumber(summary?.studentsSubmitted),
   },
   {
     key: 'studentCount',
     label: 'Enrolled',
     icon: UsersThree,
-    accent: 'bg-navy-light text-navy dark:text-foreground',
+    accent: MUTED_WELL,
     format: (summary) => formatNumber(summary?.studentCount),
   },
   {
     key: 'completionRate',
     label: 'Completion',
     icon: TrendUp,
-    accent: 'bg-secondary-light text-secondary-text',
+    accent: MUTED_WELL,
     format: (summary) => formatPercent(summary?.completionRate),
   },
   {
     key: 'plagiarismRate',
     label: 'Plagiarism',
     icon: ShieldWarning,
-    accent: 'bg-gold-bg text-gold-text',
+    accent: (summary) => ((summary?.plagiarismRate ?? 0) > 0
+      ? 'bg-warning-bg text-warning-text'
+      : MUTED_WELL),
     format: (summary) => formatPercent(summary?.plagiarismRate),
     valueClass: (summary) => ((summary?.plagiarismRate ?? 0) > 0 ? 'text-warning-text' : 'text-foreground'),
   },
@@ -51,7 +55,9 @@ function RosterSummaryBar({ summary }) {
         const valueClass = item.valueClass?.(summary) ?? 'text-foreground';
         return (
           <div key={item.key} className="flex min-w-0 items-center gap-3 px-4 py-3">
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.accent}`}>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+              typeof item.accent === 'function' ? item.accent(summary) : item.accent
+            }`}>
               <Icon weight="duotone" className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">

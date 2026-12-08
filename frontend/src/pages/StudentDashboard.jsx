@@ -1,17 +1,17 @@
 // StudentDashboard.jsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Clock, Home, Store, Trophy, Sparkles, Compass } from 'lucide-react';
+import { Clock, Home, Store, Trophy, Sparkles, Compass, Zap } from 'lucide-react';
 import AppShell from '../components/layout/AppShell';
 import StudentHistoryPage from './StudentHistory';
 import StudentRankingPage from './StudentRankingPage';
 import ChangePasswordModal from '../components/student/ChangePasswordModal';
-import AiSettingsModal from '../components/student/AiSettingsModal';
 import StudentUI from '../components/student/StudentUI';
 import StudentFoxMascot from '../components/student/StudentFoxMascot';
 import StudentStreakFlame from '../components/student/StudentStreakFlame';
 import MascotShop from '../components/student/MascotShop';
 import MascotGachaModal from '../components/student/MascotGachaModal';
+import OopBlitzModal from '../components/student/OopBlitzModal';
 import MythicScreenPetOverlay from '../components/student/MythicScreenPetOverlay';
 import { getMythicSkills } from '../components/student/mythicSkillEffects';
 
@@ -30,6 +30,7 @@ import { parseMmdResponse, mmdFromChallengeBundle } from '../utils/mmdResponse';
 import { waitForDesktopBootstrap } from '../utils/desktopBootstrap';
 import { labResultHasCompileError } from '../utils/compileErrors';
 import { purgeLegacyGachaLocalStorage } from '../utils/studentGachaStorage';
+import { computeBlitzRunsRemaining, OOP_BLITZ_MAX_RUNS } from '../utils/oopBlitzHelpers';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8002';
 const IS_DESKTOP_APP = import.meta.env.VITE_APP_MODE === 'desktop';
@@ -280,9 +281,10 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
   const [inCurrentTerm, setInCurrentTerm] = useState(isInCurrentTerm(user?.inCurrentTerm));
   const [quarterName, setQuarterName] = useState('');
   const [showChangePassword, setShowChangePassword] = useState(false);
-  const [showAiSettings, setShowAiSettings] = useState(false);
   const [showMascotShop, setShowMascotShop] = useState(false);
   const [showGacha, setShowGacha] = useState(false);
+  const [showOopBlitz, setShowOopBlitz] = useState(false);
+  const [blitzStatus, setBlitzStatus] = useState(null);
   const [gachaInitialTab, setGachaInitialTab] = useState('wheel');
   const [crystals, setCrystals] = useState(0);
   const crystalsRef = useRef(crystals);
@@ -343,16 +345,28 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
     if (!wallet) return;
     if (typeof wallet.points === 'number') {
       setStreak((s) => (s ? { ...s, points: wallet.points } : s));
+      if (streakSnapshot.current) {
+        streakSnapshot.current = { ...streakSnapshot.current, points: wallet.points };
+      }
     }
     if (typeof wallet.gachaTickets === 'number') {
       ticketsRef.current = wallet.gachaTickets;
       setTickets(wallet.gachaTickets);
+      if (streakSnapshot.current) {
+        streakSnapshot.current = { ...streakSnapshot.current, gachaTickets: wallet.gachaTickets };
+      }
     }
     if (typeof wallet.crystals === 'number') {
       applyCrystalBalance(wallet.crystals);
+      if (streakSnapshot.current) {
+        streakSnapshot.current = { ...streakSnapshot.current, crystals: wallet.crystals };
+      }
     }
     if (typeof wallet.gachaPity === 'number') {
       setGachaPity(wallet.gachaPity);
+      if (streakSnapshot.current) {
+        streakSnapshot.current = { ...streakSnapshot.current, gachaPityCount: wallet.gachaPity };
+      }
     }
   }, [applyCrystalBalance]);
 
@@ -451,11 +465,15 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
     };
     streakSnapshot.current = next;
     setStreak(next);
-    const ownedFromShop = (shop.mascots || [])
-      .filter((mascot) => mascot?.owned && mascot?.id)
-      .map((mascot) => mascot.id);
-    const owned = Array.from(new Set(['fox', ...ownedFromShop, equipped].filter(Boolean)));
-    setOwnedMascots(owned);
+    if (Array.isArray(shop.mascots)) {
+      const ownedFromShop = shop.mascots
+        .filter((mascot) => mascot?.owned && mascot?.id)
+        .map((mascot) => mascot.id);
+      const owned = Array.from(new Set(['fox', ...ownedFromShop, equipped].filter(Boolean)));
+      setOwnedMascots(owned);
+    } else if (equipped) {
+      setOwnedMascots((prevOwned) => Array.from(new Set(['fox', ...prevOwned, equipped].filter(Boolean))));
+    }
   }, []);
 
   const refreshMascotShop = useCallback(async () => {
@@ -483,6 +501,19 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
       /* the dashboard still works when the streak request fails */
     }
   }, [applyStreak]);
+
+  const refreshBlitzStatus = useCallback(async () => {
+    if (IS_DESKTOP_APP) return;
+    try {
+      const response = await apiFetch(`${API_BASE}/api/students/oop-blitz/status`, {
+        headers: authHeaders(),
+      });
+      if (!response.ok) return;
+      setBlitzStatus(await response.json());
+    } catch {
+      /* keep the latest known OOP Blitz badge */
+    }
+  }, []);
 
   const spendGachaTickets = useCallback(async (count) => {
     if (IS_DESKTOP_APP) return false;
@@ -592,9 +623,11 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
     setOwnedMascots(['fox']);
     setEquippedMascot('fox');
     setStreak(null);
+    setBlitzStatus(null);
     streakSnapshot.current = null;
     refreshStreak();
     refreshMascotShop();
+    refreshBlitzStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload economy only when the signed-in account changes
   }, [accountKey]);
 
@@ -708,45 +741,6 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
     } catch {
       /* submit still works; server enforces quota */
     }
-  }, []);
-
-  // Early API-key health check on mount (web only).
-  // If the student has a saved key that is now invalid/expired, notify them immediately
-  // so they don't discover the problem only after switching to the AI tab.
-  useEffect(() => {
-    if (IS_DESKTOP_APP) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const token = getAccessToken();
-        if (!token) return;
-        const res = await apiFetch(`${API_BASE}/api/students/ai/token`, {
-          authHandling: 'self',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (cancelled || !res.ok) return;
-        const data = await res.json();
-        if (!data?.connected) return;
-        // Key is configured but Gemini previously rejected it — warn proactively.
-        if (data?.keyInvalid) {
-          showToast({
-            message: `Your Gemini API key (${data.keyHint}) is invalid or expired. Open Key & Token Management to import a new key.`,
-            type: 'error',
-          });
-        } else if (data?.exhausted) {
-          // Token budget exhausted — also worth flagging on startup.
-          showToast({
-            message: 'Your Gemini token budget is exhausted. Open Key & Token Management to import a new key.',
-            type: 'warning',
-          });
-        }
-      } catch {
-        /* non-critical — ignore network errors on startup */
-      }
-    })();
-    return () => { cancelled = true; };
-  // Run once on mount only.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [isLoadingLabs, setIsLoadingLabs] = useState(
@@ -1370,6 +1364,7 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
       type: 'success',
     };
     void refreshStreak();
+    void refreshBlitzStatus();
 
     // Trigger tier-specific mascot reaction & dialogue based on submission score
     if (!IS_DESKTOP_APP) {
@@ -1540,8 +1535,6 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
       navigate(ROUTES.lecturerDashboard);
     } else if (cmd === 'changePassword' && !IS_DESKTOP_APP) {
       setShowChangePassword(true);
-    } else if (cmd === 'aiSettings' && !IS_DESKTOP_APP) {
-      setShowAiSettings(true);
     } else if (cmd === 'mascotShop' && !IS_DESKTOP_APP) {
       setShowMascotShop(true);
     } else if ((cmd === 'copyMascotPracticeToken' || cmd === 'regenerateMascotPracticeToken')
@@ -1581,7 +1574,10 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
   const headerMascotId = equippedMascot || streak?.equipped || 'fox';
   const isEquippedMythic = Boolean(mascotArt(headerMascotId)?.canMove);
   const isMythicRoaming = isEquippedMythic && !mythicPinnedHeader;
-  const anyOverlayModalOpen = showMascotShop || showGacha || showChangePassword || showAiSettings;
+  const anyOverlayModalOpen = showMascotShop || showGacha || showOopBlitz || showChangePassword;
+  const blitzRunsLeft = computeBlitzRunsRemaining(blitzStatus);
+  const blitzRunsMax = blitzStatus?.rewardedRunsMax ?? OOP_BLITZ_MAX_RUNS;
+  const blitzHasActive = blitzStatus?.activeSessionMode === 'REWARDED' && Boolean(blitzStatus?.activeSessionId);
 
   return (
     <>
@@ -1639,6 +1635,18 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
                 setShowGacha(true);
               }}
             />
+            <button
+              type="button"
+              onClick={() => setShowOopBlitz(true)}
+              aria-label={`Open OOP Blitz. ${blitzHasActive ? 'Active run ready to resume.' : `${blitzRunsLeft} rewarded runs available.`}`}
+              className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-gold/60 bg-gold-bg px-3 text-sm font-bold text-gold-text shadow-sm transition-colors hover:border-gold hover:bg-gold/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              <Zap className="h-4 w-4 fill-current text-gold" aria-hidden="true" />
+              <span className="hidden sm:inline">Blitz</span>
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-navy px-1.5 text-[11px] font-extrabold text-gold tabular-nums">
+                {blitzHasActive ? 'Resume' : `${blitzRunsLeft}/${blitzRunsMax}`}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -1745,14 +1753,8 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
               sessionChallengeScores={sessionChallengeScores}
               sessionChallengeBundles={sessionChallengeBundles}
               sessionOverallScore={sessionOverallScore}
-              sessionSubmissionId={
-                selectedLabId != null
-                  ? (sessionResultsByLab?.[selectedLabId]?.submissionId ?? null)
-                  : null
-              }
               error={labsError || challengesError}
               dailySubmissionQuota={dailySubmissionQuota}
-              onOpenAiSettings={() => setShowAiSettings(true)}
             />
           )}
         </div>
@@ -1809,9 +1811,31 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
           ownedMascots={ownedMascots}
           onOwnedMascotsChange={(ids) => {
             handleOwnedMascotsChange(ids);
-            refreshMascotShop();
+            if (!isAdminUser) {
+              refreshMascotShop();
+            }
           }}
           isAdmin={isAdminUser}
+        />
+      )}
+
+      {!IS_DESKTOP_APP && (
+        <OopBlitzModal
+          open={showOopBlitz}
+          onClose={() => setShowOopBlitz(false)}
+          mascotId={headerMascotId}
+          points={streak?.points ?? 0}
+          onPointsChange={(pts) => {
+            setStreak((s) => (s ? { ...s, points: pts } : s));
+            if (streakSnapshot.current) {
+              streakSnapshot.current = { ...streakSnapshot.current, points: pts };
+            }
+          }}
+          onStatusSync={(nextStatus) => {
+            if (nextStatus) {
+              setBlitzStatus(nextStatus);
+            }
+          }}
         />
       )}
 
@@ -1829,12 +1853,6 @@ export default function StudentDashboard({ user, onLogout, view = 'dashboard' })
         />
       )}
 
-      {!IS_DESKTOP_APP && (
-        <AiSettingsModal
-          isOpen={showAiSettings}
-          onClose={() => setShowAiSettings(false)}
-        />
-      )}
     </>
   );
 }

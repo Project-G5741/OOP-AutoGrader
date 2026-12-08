@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import SortableTableHeader from '../ui/SortableTableHeader';
 import { StageCard3D, StaggerGroup, StaggerItem, AnimatedCounter, EmptyState } from '../ui/MotionPrimitives';
+import KpiTickBar from '../ui/KpiTickBar';
 import { formatNumber } from '../../utils/formatters';
 import { buildServerSortParam, toggleSortState } from '../../utils/sort';
 import { isInCurrentTerm } from '../../utils/authRoutes';
@@ -76,17 +77,14 @@ function ScorePill({ score }) {
 function ScoreBar({ score }) {
   const numericScore = roundedScore(score);
   if (numericScore == null) return null;
-  const color = numericScore >= 90
-    ? 'bg-success'
-    : numericScore >= 75
-      ? 'bg-info'
-      : numericScore >= 60
-        ? 'bg-warning'
-        : 'bg-error';
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-surface-tertiary">
-      <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(numericScore, 100)}%` }} />
-    </div>
+    <KpiTickBar
+      value={numericScore}
+      max={100}
+      problem={numericScore < 50}
+      label="Lab score"
+      className="mt-0"
+    />
   );
 }
 
@@ -289,38 +287,44 @@ export default function StudentHistoryPage({ user, onLogout, onNavigate, inCurre
     return value;
   };
 
+  const averageProblem = typeof stats.averageScore === 'number' && stats.averageScore < 50;
+  const mutedWell = 'bg-surface-secondary text-foreground-secondary';
   const statCards = [
     {
       label: 'Labs Attempted',
       rawValue: stats.labsAttempted ?? 0,
       displayValue: formatStatValue(stats.labsAttempted ?? 0),
-      icon: <BookOpenText size={20} weight="duotone" aria-hidden="true" />,
-      tone: 'text-navy-text dark:text-primary-text',
-      bg: 'bg-navy-light dark:bg-primary-light',
+      icon: <BookOpenText size={18} weight="duotone" aria-hidden="true" />,
+      well: mutedWell,
+      baseline: 'labs',
     },
     {
       label: 'Total Submissions',
       rawValue: stats.totalSubmissions ?? 0,
       displayValue: formatStatValue(stats.totalSubmissions ?? 0),
-      icon: <Stack size={20} weight="duotone" aria-hidden="true" />,
-      tone: 'text-secondary-text',
-      bg: 'bg-secondary-light',
+      icon: <Stack size={18} weight="duotone" aria-hidden="true" />,
+      well: mutedWell,
+      baseline: 'attempts',
     },
     {
       label: 'Average Score',
       rawValue: stats.averageScore,
       displayValue: formatStatValue(stats.averageScore),
-      icon: <ChartLineUp size={20} weight="duotone" aria-hidden="true" />,
-      tone: 'text-success-text',
-      bg: 'bg-success-bg',
+      icon: <ChartLineUp size={18} weight="duotone" aria-hidden="true" />,
+      well: averageProblem ? 'bg-warning-bg text-warning-text' : mutedWell,
+      problem: averageProblem,
+      baseline: 'of 100',
+      goal: 100,
+      hint: 'Pass line 50',
     },
     {
       label: 'Best Score',
       rawValue: stats.bestScore,
       displayValue: formatStatValue(stats.bestScore),
-      icon: <Medal size={20} weight="duotone" aria-hidden="true" />,
-      tone: 'text-gold-text',
-      bg: 'bg-gold-bg',
+      icon: <Medal size={18} weight="duotone" aria-hidden="true" />,
+      well: mutedWell,
+      baseline: 'of 100',
+      goal: 100,
     },
   ];
 
@@ -382,18 +386,32 @@ export default function StudentHistoryPage({ user, onLogout, onNavigate, inCurre
         ) : (
           statCards.map((card) => (
             <StaggerItem key={card.label} className="h-full">
-              <StageCard3D className="h-full flex flex-col justify-between p-5">
+              <StageCard3D className="h-full flex flex-col justify-between p-5" title={card.hint}>
                 <div className="flex items-center justify-between gap-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-muted">{card.label}</p>
-                  <div className={`rounded-xl p-2.5 ${card.bg} ${card.tone}`}>
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-foreground-muted">{card.label}</p>
+                  <div className={`rounded-lg p-2.5 ${card.well}`}>
                     {card.icon}
                   </div>
                 </div>
-                <p className={`mt-4 text-2xl font-bold tabular-nums sm:text-3xl ${card.tone}`}>
+                <p className={`mt-4 text-2xl font-medium tabular-nums sm:text-3xl ${
+                  card.problem ? 'text-warning-text' : 'text-foreground'
+                }`}
+                >
                   {typeof card.rawValue === 'number'
                     ? <AnimatedCounter value={Math.floor(card.rawValue)} formatter={formatNumber} />
                     : card.displayValue}
                 </p>
+                {card.baseline ? (
+                  <p className="mt-1 text-xs font-medium text-foreground-muted">{card.baseline}</p>
+                ) : null}
+                {card.goal != null && typeof card.rawValue === 'number' ? (
+                  <KpiTickBar
+                    value={card.rawValue}
+                    max={card.goal}
+                    problem={card.problem}
+                    label={card.label}
+                  />
+                ) : null}
               </StageCard3D>
             </StaggerItem>
           ))
@@ -437,7 +455,7 @@ export default function StudentHistoryPage({ user, onLogout, onNavigate, inCurre
                     onClick={() => handleLabSelect(lab.id)}
                     className={`w-full rounded-xl px-3 py-2 text-left transition-colors ${
                       isSelected
-                        ? 'bg-primary-light'
+                        ? 'bg-primary-light ring-1 ring-inset ring-primary/35'
                         : 'hover:bg-surface-secondary'
                     }`}
                   >
@@ -451,14 +469,14 @@ export default function StudentHistoryPage({ user, onLogout, onNavigate, inCurre
                         )}
                       </span>
                       {lab.bestScore !== null && lab.bestScore !== undefined ? (
-                        <span className={`font-semibold ${
-                          lab.bestScore >= 90 ? 'text-success-text' :
-                          lab.bestScore >= 75 ? 'text-info-text' :
-                          lab.bestScore >= 60 ? 'text-warning-text' :
-                          'text-error-text'
-                        }`}>{formatNumber(lab.bestScore)}</span>
+                        <span className={`font-medium tabular-nums ${
+                          lab.bestScore < 50 ? 'text-warning-text' : 'text-foreground'
+                        }`}
+                        >
+                          {formatNumber(lab.bestScore)}
+                        </span>
                       ) : (
-                        <span className="text-foreground-disabled">--</span>
+                        <span className="text-foreground-disabled">—</span>
                       )}
                     </div>
                     {lab.bestScore !== null && lab.bestScore !== undefined && (
@@ -466,11 +484,11 @@ export default function StudentHistoryPage({ user, onLogout, onNavigate, inCurre
                         <ScoreBar score={lab.bestScore} />
                       </div>
                     )}
-                    <p className="mt-2 text-xs text-foreground-muted">
-                      {lab.attempts || 0} attempt{lab.attempts > 1 ? 's' : ''}
-                      {lab.lastSubmittedAt && (
-                        <> · Last: {new Date(lab.lastSubmittedAt).toLocaleDateString()}</>
-                      )}
+                    <p
+                      className="mt-2 text-xs tabular-nums text-foreground-muted"
+                      title={lab.lastSubmittedAt ? new Date(lab.lastSubmittedAt).toLocaleString() : undefined}
+                    >
+                      {lab.attempts || 0} attempts
                     </p>
                   </button>
                 );

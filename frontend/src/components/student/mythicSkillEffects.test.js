@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   MYTHIC_SKILLS,
@@ -178,6 +178,9 @@ describe('mythicSkillEffects', () => {
     const files = [
       'src/components/student/mythicSkillEffects.js',
       'src/components/student/MythicScreenPetOverlay.jsx',
+      ...readdirSync(resolve(process.cwd(), 'src/components/student/mythicSkills')).map(
+        (name) => `src/components/student/mythicSkills/${name}`,
+      ),
     ];
     const forbidden = /(linear-gradient|radial-gradient|conic-gradient|bg-gradient-|createLinearGradient|createRadialGradient|createConicGradient)/;
 

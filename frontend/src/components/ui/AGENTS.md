@@ -31,7 +31,8 @@ Reusable, role-agnostic UI building blocks shared across lecturer and student fl
 | `PasswordStrengthField.jsx` | First-login password field with four-part strength meter, rule checks, and eye toggle (styles scoped to `.u036`) |
 | `LottieAnimation.jsx` | CSP-safe offline SVG Lottie wrapper (`lottie-web/build/player/lottie_light`) for `src/assets/lottie/*.json`; locks calm frame under `prefers-reduced-motion` |
 | `LoginBackground.jsx` | Auth screen background container shared across `LoginUI`, `ForgotPasswordUI`, `ResetPasswordUI`, and `FirstTimeSetupUI`; renders the active major holiday background scene from `src/components/auth/holidays/registry.js` (or `DefaultBackgroundScene` when no holiday is active / on offline desktop) |
-| `MotionPrimitives.jsx` | Perspective 3D & Framer Motion primitives: `StageCard3D`, `AnimatedEntrance`, `StaggerGroup`, `StaggerItem`, `AnimatedCounter`, `EmptyState`, `GradingActivityVisual` |
+| `MotionPrimitives.jsx` | Perspective 3D & Framer Motion primitives: `StageCard3D`, `StaggerGroup`, `StaggerItem`, `AnimatedCounter` (final figure, no count-up), `EmptyState`, `GradingActivityVisual` |
+| `KpiTickBar.jsx` | 3 px goal/share track; muted fill unless `problem` |
 
 ## Local Contracts
 
@@ -64,7 +65,7 @@ Reusable, role-agnostic UI building blocks shared across lecturer and student fl
 
 ### Button, Card, Select, DatePicker
 
-- Tailwind-styled, dark-mode aware via parent `dark` class on `<html>`
+- Filled `bg-primary` / `bg-navy` controls use `text-primary-foreground` / `text-navy-foreground` (maps to `--on-primary` / `--on-navy`). Do not use `text-on-primary` — that class is not the Tailwind token name and inherits low-contrast body text.
 - No external state management — controlled via props
 - `DatePicker` stores ISO `Y-m-d` (API) and shows `d.m.Y`; calendar-only (no free typing of invalid days)
 

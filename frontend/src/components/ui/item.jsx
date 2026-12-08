@@ -16,10 +16,6 @@ export function ItemGroup({ className = '', ...props }) {
   return <div role="list" className={cn('flex flex-col gap-1', className)} {...props} />;
 }
 
-export function ItemSeparator({ className = '', ...props }) {
-  return <div className={cn('my-1 h-px w-full bg-border', className)} {...props} />;
-}
-
 export function Item({
   as: Comp = 'div',
   variant = 'default',

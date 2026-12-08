@@ -18,6 +18,7 @@ import LecturerSubmissionDrawer from '../components/lecturer/LecturerSubmissionD
 import LabAttemptHistoryDrawer from '../components/lecturer/LabAttemptHistoryDrawer';
 import PlagiarismInvestigationDrawer from '../components/lecturer/PlagiarismInvestigationDrawer';
 import GradeDistributionChart from '../components/lecturer/GradeDistributionChart';
+import KpiTickBar from '../components/ui/KpiTickBar';
 import BulkGradingPanel from '../components/lecturer/BulkGradingPanel';
 import { exportGradeOverview, exportRosterRows } from '../components/lecturer/exportRoster';
 import { pillarExportFields } from '../components/lecturer/pillarScoreColumns';
@@ -25,8 +26,9 @@ import PlagiarismDangerMark, { labHasPlagiarism } from '../components/lecturer/P
 import UserManagement from './UserManagement';
 import SolutionManagement from './SolutionManagement';
 import TermManagement from './TermManagement';
+import BlitzQuestionBank from './BlitzQuestionBank';
 import HolidayManagement from './HolidayManagement';
-import DropRateManagement from './DropRateManagement';
+import GachaManagement from './GachaManagement';
 import { formatNumber, formatPercent, formatText, hasItems } from '../utils/formatters';
 import { formatGradeOverviewSortParam, sortRows, toggleSortState } from '../utils/sort';
 import { hasRole, LECTURER_NAV_TO_ROUTE, LECTURER_ROUTE_TO_NAV, ROUTES } from '../utils/authRoutes';
@@ -765,15 +767,38 @@ export default function LecturerDashboard({ user, onLogout }) {
 
   const challengeTabLabel = (challenge, index) => challenge.name ?? `Challenge ${index + 1}`;
 
-  const labStatFields = useMemo(() => [
-    { label: 'Average Score', value: formatNumber(labStatistics?.averageScore) },
-    { label: 'Completion Rate', value: formatPercent(labStatistics?.completionRate) },
-    { label: 'Highest Score', value: formatNumber(labStatistics?.highestScore) },
-    { label: 'Lowest Score', value: formatNumber(labStatistics?.lowestScore) },
-    { label: 'Total Attempts', value: formatNumber(labStatistics?.totalAttempts) },
-    { label: 'Enrolled Students', value: formatNumber(labStatistics?.studentCount) },
-    { label: 'Students Submitted', value: formatNumber(labStatistics?.studentsSubmitted) },
-  ], [labStatistics]);
+  const labStatFields = useMemo(() => {
+    const average = labStatistics?.averageScore;
+    const completion = labStatistics?.completionRate;
+    const lowest = labStatistics?.lowestScore;
+    return [
+      {
+        label: 'Average Score',
+        value: formatNumber(average),
+        raw: average,
+        max: 100,
+        problem: typeof average === 'number' && average < 50,
+      },
+      {
+        label: 'Completion Rate',
+        value: formatPercent(completion),
+        raw: completion,
+        max: 100,
+        problem: typeof completion === 'number' && completion < 50,
+      },
+      { label: 'Highest Score', value: formatNumber(labStatistics?.highestScore), raw: labStatistics?.highestScore, max: 100 },
+      {
+        label: 'Lowest Score',
+        value: formatNumber(lowest),
+        raw: lowest,
+        max: 100,
+        problem: typeof lowest === 'number' && lowest < 50,
+      },
+      { label: 'Total Attempts', value: formatNumber(labStatistics?.totalAttempts) },
+      { label: 'Enrolled Students', value: formatNumber(labStatistics?.studentCount) },
+      { label: 'Students Submitted', value: formatNumber(labStatistics?.studentsSubmitted) },
+    ];
+  }, [labStatistics]);
 
   const exportOverview = async (format) => {
     if (!selectedLabId) return;
@@ -815,44 +840,65 @@ export default function LecturerDashboard({ user, onLogout }) {
     setShowChallengeDrawer(true);
   };
 
-  const overviewCards = useMemo(() => [
-    {
-      id: 'students',
-      title: 'Total Students',
-      value: formatNumber(overview.totalStudents),
-      rawValue: typeof overview.totalStudents === 'number' ? overview.totalStudents : null,
-      formatter: formatNumber,
-      icon: <UsersThree weight="duotone" className="h-6 w-6" aria-hidden="true" />,
-      iconSurface: 'bg-navy-light text-navy dark:text-foreground',
-    },
-    {
-      id: 'average',
-      title: 'Average Score',
-      value: formatNumber(overview.averageScore),
-      rawValue: typeof overview.averageScore === 'number' ? overview.averageScore : null,
-      formatter: formatNumber,
-      icon: <ChartBar weight="duotone" className="h-6 w-6" aria-hidden="true" />,
-      iconSurface: 'bg-success-bg text-success-text',
-    },
-    {
-      id: 'labs',
-      title: 'Total Labs',
-      value: formatNumber(overview.totalLabs),
-      rawValue: typeof overview.totalLabs === 'number' ? overview.totalLabs : null,
-      formatter: formatNumber,
-      icon: <FolderOpen weight="duotone" className="h-6 w-6" aria-hidden="true" />,
-      iconSurface: 'bg-secondary-light text-secondary-text',
-    },
-    {
-      id: 'atRisk',
-      title: 'At-Risk Students',
-      value: formatNumber(overview.atRiskStudents),
-      rawValue: typeof overview.atRiskStudents === 'number' ? overview.atRiskStudents : null,
-      formatter: formatNumber,
-      icon: <WarningCircle weight="duotone" className="h-6 w-6" aria-hidden="true" />,
-      iconSurface: 'bg-gold-bg text-gold-text',
-    },
-  ], [overview]);
+  const overviewCards = useMemo(() => {
+    const average = typeof overview.averageScore === 'number' ? overview.averageScore : null;
+    const atRisk = typeof overview.atRiskStudents === 'number' ? overview.atRiskStudents : null;
+    const averageProblem = average != null && average < 50;
+    const atRiskProblem = (atRisk ?? 0) > 0;
+    return [
+      {
+        id: 'students',
+        title: 'Total Students',
+        value: formatNumber(overview.totalStudents),
+        rawValue: typeof overview.totalStudents === 'number' ? overview.totalStudents : null,
+        formatter: formatNumber,
+        baseline: 'enrolled',
+        hint: 'Enrolled students in the current quarter',
+        icon: <UsersThree weight="duotone" className="h-5 w-5" aria-hidden="true" />,
+        iconSurface: 'bg-surface-secondary text-foreground-secondary',
+      },
+      {
+        id: 'average',
+        title: 'Average Score',
+        value: formatNumber(overview.averageScore),
+        rawValue: average,
+        formatter: formatNumber,
+        baseline: 'of 100',
+        goal: 100,
+        problem: averageProblem,
+        hint: 'Official-lab average · pass line 50',
+        icon: <ChartBar weight="duotone" className="h-5 w-5" aria-hidden="true" />,
+        iconSurface: averageProblem
+          ? 'bg-warning-bg text-warning-text'
+          : 'bg-surface-secondary text-foreground-secondary',
+      },
+      {
+        id: 'labs',
+        title: 'Total Labs',
+        value: formatNumber(overview.totalLabs),
+        rawValue: typeof overview.totalLabs === 'number' ? overview.totalLabs : null,
+        formatter: formatNumber,
+        baseline: 'current',
+        hint: 'Labs in the current quarter',
+        icon: <FolderOpen weight="duotone" className="h-5 w-5" aria-hidden="true" />,
+        iconSurface: 'bg-surface-secondary text-foreground-secondary',
+      },
+      {
+        id: 'atRisk',
+        title: 'At-Risk Students',
+        value: formatNumber(overview.atRiskStudents),
+        rawValue: atRisk,
+        formatter: formatNumber,
+        baseline: 'under 50',
+        problem: atRiskProblem,
+        hint: 'Score total under 50 · open list',
+        icon: <WarningCircle weight="duotone" className="h-5 w-5" aria-hidden="true" />,
+        iconSurface: atRiskProblem
+          ? 'bg-warning-bg text-warning-text'
+          : 'bg-surface-secondary text-foreground-secondary',
+      },
+    ];
+  }, [overview]);
 
   const handleShellCommand = useCallback((cmd) => {
     if (cmd === 'home') navigate(ROUTES.lecturerDashboard);
@@ -1008,7 +1054,17 @@ export default function LecturerDashboard({ user, onLogout }) {
                                 {labStatFields.map((stat) => (
                                   <div key={stat.label} className="min-w-0">
                                     <p className="text-xs text-foreground-muted">{stat.label}</p>
-                                    <p className="text-xl font-semibold tabular-nums text-foreground">{stat.value}</p>
+                                    <p className={`text-xl font-medium tabular-nums ${stat.problem ? 'text-warning-text' : 'text-foreground'}`}>
+                                      {stat.value}
+                                    </p>
+                                    {stat.max != null && stat.raw != null ? (
+                                      <KpiTickBar
+                                        value={stat.raw}
+                                        max={stat.max}
+                                        problem={stat.problem}
+                                        label={stat.label}
+                                      />
+                                    ) : null}
                                   </div>
                                 ))}
                               </div>
@@ -1228,10 +1284,12 @@ export default function LecturerDashboard({ user, onLogout }) {
           <ReportsPage />
         ) : activeNav === 'feedback' ? (
           <FeedbackInbox />
+        ) : activeNav === 'blitzBank' ? (
+          <BlitzQuestionBank />
         ) : activeNav === 'holidays' ? (
           <HolidayManagement />
-        ) : activeNav === 'dropRates' ? (
-          <DropRateManagement />
+        ) : activeNav === 'gacha' ? (
+          <GachaManagement />
         ) : null}
       </AppShell>
 

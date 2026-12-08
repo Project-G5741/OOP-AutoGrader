@@ -7,12 +7,12 @@ import { authHeaders } from './authHeaders';
 /**
  * Holiday Calendar Engine for the 7 Major Vietnamese & Campus Holidays:
  * 1. Halloween (31/10)
- * 2. Noel / Giáng Sinh (24/12 - 25/12)
- * 3. Tết Dương Lịch (01/01)
- * 4. Tết Nguyên Đán (29/12 ÂL - 05/01 ÂL)
- * 5. Tết Lao Động (30/04 - 01/05)
- * 6. Tết Thiếu Nhi (01/06)
- * 7. Tết Trung Thu (14/08 ÂL - 15/08 ÂL)
+ * 2. Christmas (24/12 - 25/12)
+ * 3. New Year (01/01)
+ * 4. Lunar New Year (29/12–05/01 lunar)
+ * 5. Reunification & Labor Day (30/04 - 01/05)
+ * 6. Children's Day (01/06)
+ * 7. Mid-Autumn Festival (14/08–15/08 lunar)
  *
  * Default window rule: [startDate - 20 days, endDate].
  * Admin early activation rule: Admin can enable a holiday early from `earlyStartDate`
@@ -29,7 +29,7 @@ const API_BASE = import.meta.env?.VITE_API_URL || 'http://localhost:8002';
 export const MAJOR_HOLIDAY_DEFINITIONS = [
   {
     id: 'new-year',
-    name: 'Tết Dương Lịch',
+    name: 'New Year',
     dateLabel: '01/01',
     presetId: 'light',
     priority: 90,
@@ -40,8 +40,8 @@ export const MAJOR_HOLIDAY_DEFINITIONS = [
   },
   {
     id: 'tet-nguyen-dan',
-    name: 'Tết Nguyên Đán',
-    dateLabel: '29 Chạp – Mùng 5',
+    name: 'Lunar New Year',
+    dateLabel: '29/12–05/01 lunar',
     presetId: 'scarlet',
     priority: 100,
     resolveDates: (year) => {
@@ -53,7 +53,7 @@ export const MAJOR_HOLIDAY_DEFINITIONS = [
   },
   {
     id: 'reunification-labor',
-    name: 'Tết Lao Động',
+    name: 'Reunification & Labor Day',
     dateLabel: '30/04 – 01/05',
     presetId: 'scarlet',
     priority: 95,
@@ -64,7 +64,7 @@ export const MAJOR_HOLIDAY_DEFINITIONS = [
   },
   {
     id: 'childrens-day',
-    name: 'Tết Thiếu Nhi',
+    name: "Children's Day",
     dateLabel: '01/06',
     presetId: 'light',
     priority: 85,
@@ -75,8 +75,8 @@ export const MAJOR_HOLIDAY_DEFINITIONS = [
   },
   {
     id: 'mid-autumn',
-    name: 'Tết Trung Thu',
-    dateLabel: '15/08 ÂL',
+    name: 'Mid-Autumn Festival',
+    dateLabel: '15/08 lunar',
     presetId: 'sand',
     priority: 92,
     resolveDates: (year) => ({
@@ -97,7 +97,7 @@ export const MAJOR_HOLIDAY_DEFINITIONS = [
   },
   {
     id: 'christmas',
-    name: 'Noel · Giáng Sinh',
+    name: 'Christmas',
     dateLabel: '24/12 – 25/12',
     presetId: 'evergreen',
     priority: 94,
@@ -511,31 +511,6 @@ export function resolveCurrentActiveHoliday() {
   }
 
   return resolveActiveHolidayForDate(todayIso, adminConfig);
-}
-
-export function setDevHolidayOverride(value) {
-  if (typeof window === 'undefined') return;
-  try {
-    if (!value || value === 'auto') {
-      sessionStorage.removeItem(HOLIDAY_DEV_OVERRIDE_KEY);
-    } else {
-      sessionStorage.setItem(HOLIDAY_DEV_OVERRIDE_KEY, value);
-    }
-    window.dispatchEvent(new CustomEvent(HOLIDAY_PREVIEW_CHANGE_EVENT));
-  } catch {
-    // ignore
-  }
-}
-
-export function getDevHolidayOverride() {
-  if (typeof window === 'undefined') return 'auto';
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('holiday')) return params.get('holiday');
-    return sessionStorage.getItem(HOLIDAY_DEV_OVERRIDE_KEY) || 'auto';
-  } catch {
-    return 'auto';
-  }
 }
 
 let hasFetchedRemoteConfigThisSession = false;

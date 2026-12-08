@@ -90,6 +90,8 @@ export const BACKEND_MESSAGE_CONTEXTS = [
   'mascot-code',
   'streak-pet',
   'upload',
+  'oop-blitz',
+  'oop-blitz-bank',
 ];
 
 /** Daily mascot pet mission (`context: 'streak-pet'`) */

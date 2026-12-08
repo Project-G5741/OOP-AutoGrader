@@ -1,5 +1,5 @@
 // StudentUI.jsx - No hardcoded data; fully driven by props
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -18,17 +18,16 @@ import {
   Flask,
   Stack,
   Trophy,
-  Sparkle,
 } from '@phosphor-icons/react';
 import DropZone from '../ui/DropZone';
 import DangerAlert from '../ui/DangerAlert';
-import AiLearningAssistantPanel from './AiLearningAssistantPanel';
 import { getAccessToken } from '../../utils/authRoutes';
 import { ScorePill, ScoreSectionHeader, hasScoreToShow, isPillarNotApplicable } from '../ui/ScorePill';
 import { Separator } from '../ui/separator';
 import LabPrefixBadge from '../ui/LabPrefixBadge';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '../ui/sidebar';
 import { StageCard3D, EmptyState, AnimatedCounter } from '../ui/MotionPrimitives';
+import KpiTickBar from '../ui/KpiTickBar';
 import LottieAnimation from '../ui/LottieAnimation';
 import gradingEngineData from '../../assets/lottie/grading-engine.json';
 import { formatMmdRelationType, firstCompileErrorLine, formatStudentTestcaseMessage } from '../../utils/formatters';
@@ -50,13 +49,11 @@ const TAB_LABELS = {
   mmd: 'MMD',
   class: 'Declaration Test',
   testcase: 'Operation Test',
-  ai: 'AI Assistant',
 };
 const TAB_ICONS = {
   mmd: FlowArrow,
   class: BracketsCurly,
   testcase: Flask,
-  ai: Sparkle,
 };
 const TAB_ORDER = Object.keys(TAB_LABELS);
 const HIDDEN_TESTCASES_PAGE_SIZE = 60;
@@ -180,24 +177,15 @@ function bundleScore(bundle, key, fallback) {
   return { ok: pct, total: 100, pct };
 }
 
-function formatScopeDetail(scope, detail) {
-  const normalizedScope = scope?.trim();
-  const normalizedDetail = detail?.trim() ?? '';
-  if (!normalizedScope || normalizedScope === '-') {
-    return normalizedDetail;
-  }
-  return normalizedDetail ? `${normalizedScope} · ${normalizedDetail}` : normalizedScope;
-}
-
-function StudentStatCard({ label, icon: Icon, iconWellClass, children }) {
+function StudentStatCard({ label, icon: Icon, iconWellClass, hint, children }) {
   return (
-    <StageCard3D className="h-full flex flex-col justify-between p-5">
+    <StageCard3D className="h-full flex flex-col justify-between p-5" title={hint}>
       <div className="flex items-center justify-between gap-3 mb-3">
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-muted">
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-foreground-muted">
           {label}
         </span>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconWellClass}`}>
-          <Icon size={20} weight="duotone" aria-hidden="true" />
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconWellClass}`}>
+          <Icon size={18} weight="duotone" aria-hidden="true" />
         </span>
       </div>
       <div className="flex min-h-[2.5rem] items-baseline">
@@ -248,20 +236,14 @@ export default function StudentUI({
   sessionChallengeScores = {},
   sessionChallengeBundles = {},
   sessionOverallScore = null,
-  sessionSubmissionId = null,
   error = null,
   dailySubmissionQuota = null,
-  onOpenAiSettings = null,
 }) {
   const [activeTab, setActiveTab] = useState('mmd');
   const [expandedTC, setExpandedTC] = useState(null);
   const [expandedClassName, setExpandedClassName] = useState(null);
   const [hiddenTestcasesPage, setHiddenTestcasesPage] = useState(0);
   const [now, setNow] = useState(() => new Date());
-
-  // AI feedback cache shared across challenge/lab changes so results survive tab-switching.
-  // Cleared when the selected lab changes so stale cross-lab entries are never shown.
-  const aiFeedbackCacheRef = useRef({});
 
   const dailyLimit = dailySubmissionQuota?.dailyLimit ?? 30;
   const usedToday = dailySubmissionQuota?.usedToday ?? 0;
@@ -276,12 +258,6 @@ export default function StudentUI({
     setExpandedClassName(null);
     setHiddenTestcasesPage(0);
   }, [selectedChallengeId]);
-
-  // Clear AI feedback cache whenever the user switches to a different lab
-  // so results from Lab A are never shown while viewing Lab B.
-  useEffect(() => {
-    aiFeedbackCacheRef.current = {};
-  }, [selectedLabId]);
 
   useEffect(() => {
     if (IS_DESKTOP_APP) return undefined;
@@ -300,15 +276,11 @@ export default function StudentUI({
     ?? currentBundle?.normalization_notice
     ?? null;
   const selectedLab = labs.find((lab) => String(lab.id) === String(selectedLabId)) ?? labs[0];
-  const isAiEligible = !IS_DESKTOP_APP && Boolean(selectedLab?.aiEnabled);
 
   const visibleTabs = useMemo(
     () => {
       if (!resultsRevealed) return [];
       return TAB_ORDER.filter((t) => {
-        if (t === 'ai') {
-          return isAiEligible;
-        }
         if (t === 'testcase') {
           return currentBundle?.scoreApplicability?.testcase === true
             || currentBundle?.score_applicability?.testcase === true
@@ -317,7 +289,7 @@ export default function StudentUI({
         return !isPillarNotApplicable(currentBundle, t);
       });
     },
-    [resultsRevealed, currentBundle, isAiEligible],
+    [resultsRevealed, currentBundle],
   );
 
   // If the active tab's pillar is inapplicable for the newly selected challenge (hidden from
@@ -411,6 +383,8 @@ export default function StudentUI({
   const visibleTestcases = testCasesData.filter((tc) => !tc.isHidden);
 
   const testScore = bundleScore(currentBundle, 'testcase', { ok: 0, total: 0, pct: 0 });
+  const gradeShown = resultsRevealed && hasValue(sessionOverallScore);
+  const gradeProblem = gradeShown && Number(sessionOverallScore) < 50;
 
   return (
     <SidebarProvider>
@@ -489,37 +463,51 @@ export default function StudentUI({
           <StudentStatCard
             label="Current Grade"
             icon={Trophy}
-            iconWellClass="bg-success-bg text-success-text"
+            hint="Latest session upload · pass line 50"
+            iconWellClass={gradeProblem ? 'bg-warning-bg text-warning-text' : 'bg-surface-secondary text-foreground-secondary'}
           >
-            {resultsRevealed && hasValue(sessionOverallScore) ? (
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-bold tabular-nums text-success-text sm:text-4xl">
-                  <AnimatedCounter value={sessionOverallScore} />
-                </span>
-                <span className="text-sm font-medium text-foreground-muted">/100</span>
+            {gradeShown ? (
+              <div className="w-full">
+                <div className="flex items-baseline gap-1.5">
+                  <span className={`text-3xl font-medium tabular-nums sm:text-4xl ${
+                    gradeProblem ? 'text-warning-text' : 'text-foreground'
+                  }`}
+                  >
+                    <AnimatedCounter value={sessionOverallScore} />
+                  </span>
+                  <span className="text-sm font-medium text-foreground-muted">of 100</span>
+                </div>
+                <KpiTickBar
+                  value={sessionOverallScore}
+                  max={100}
+                  problem={gradeProblem}
+                  label="Current Grade"
+                />
               </div>
             ) : (
-              <span className="text-3xl font-bold tabular-nums text-foreground-disabled sm:text-4xl">--/--</span>
+              <span className="text-3xl font-medium tabular-nums text-foreground-disabled sm:text-4xl">—</span>
             )}
           </StudentStatCard>
 
           <StudentStatCard
             label="Total Submissions"
             icon={Stack}
-            iconWellClass="bg-navy-light text-navy-text dark:bg-primary-light dark:text-primary-text"
+            hint="Attempts for this lab"
+            iconWellClass="bg-surface-secondary text-foreground-secondary"
           >
-            <span className="text-3xl font-bold tabular-nums text-foreground sm:text-4xl">
-              {hasValue(stats.totalSubmissions) ? <AnimatedCounter value={stats.totalSubmissions} /> : '--/--'}
+            <span className="text-3xl font-medium tabular-nums text-foreground sm:text-4xl">
+              {hasValue(stats.totalSubmissions) ? <AnimatedCounter value={stats.totalSubmissions} /> : '—'}
             </span>
           </StudentStatCard>
 
           <StudentStatCard
             label="Latest Submission"
             icon={ClockAfternoon}
-            iconWellClass="bg-secondary-light text-secondary-text"
+            hint="Most recent attempt time"
+            iconWellClass="bg-surface-secondary text-foreground-secondary"
           >
-            <span className="block w-full truncate text-lg font-semibold text-foreground">
-              {hasValue(stats.latestSubmission) ? stats.latestSubmission : '--/--'}
+            <span className="block w-full truncate text-lg font-medium text-foreground">
+              {hasValue(stats.latestSubmission) ? stats.latestSubmission : '—'}
             </span>
           </StudentStatCard>
         </div>
@@ -1026,19 +1014,6 @@ export default function StudentUI({
                     <EmptyState compact title="No testcase detail data available" />
                   )}
                 </>
-              )}
-              {activeTab === 'ai' && (
-                <AiLearningAssistantPanel
-                  labId={selectedLabId}
-                  submissionId={sessionSubmissionId}
-                  challengeId={selectedChallengeId}
-                  challengeName={currentChallenge?.name}
-                  classData={classData}
-                  enabled={isAiEligible}
-                  onOpenSettings={onOpenAiSettings}
-                  externalCacheRef={aiFeedbackCacheRef}
-                  isLoadingDetails={isLoadingDetails}
-                />
               )}
                 </>
               )}

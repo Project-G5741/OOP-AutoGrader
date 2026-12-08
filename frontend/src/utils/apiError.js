@@ -169,10 +169,6 @@ export async function readFriendlyApiError(response, context = 'read') {
   }
 }
 
-export async function readApiErrorMessage(response, context = 'read') {
-  return readFriendlyApiError(response, context);
-}
-
 export async function readFriendlyAuthError(response, context) {
   return readFriendlyApiError(response, context);
 }

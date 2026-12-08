@@ -150,8 +150,7 @@ public class LabController {
                 challenges,
                 stats == null ? null : stats.totalSubmissions(),
                 stats == null ? null : stats.latestSubmission(),
-                lab.getPrefix(),
-                lab.isAiEnabled());
+                lab.getPrefix());
     }
 
     public record LabSummary(
@@ -164,8 +163,7 @@ public class LabController {
             List<ChallengeDTO> challenges,
             Integer totalSubmissions,
             String latestSubmission,
-            String prefix,
-            boolean aiEnabled) {}
+            String prefix) {}
 
     /** Lab-scoped stats for parallel dashboard load (same data as challenge stats route). */
     @GetMapping("/{labId}/stats")

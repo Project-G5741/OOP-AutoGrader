@@ -771,7 +771,7 @@ export default function MythicScreenPetOverlay({
           title="360° Free Roam"
           className={`flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition-colors ${
             mode === 'roam'
-              ? 'bg-primary text-on-primary'
+              ? 'bg-primary text-primary-foreground'
               : 'bg-surface-secondary text-foreground-secondary hover:bg-surface-tertiary'
           }`}
         >
@@ -784,7 +784,7 @@ export default function MythicScreenPetOverlay({
           title="Follow Pointer"
           className={`flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition-colors ${
             mode === 'follow'
-              ? 'bg-primary text-on-primary'
+              ? 'bg-primary text-primary-foreground'
               : 'bg-surface-secondary text-foreground-secondary hover:bg-surface-tertiary'
           }`}
         >
@@ -877,7 +877,7 @@ export default function MythicScreenPetOverlay({
                             onClick={() => updatePrefs({ intervalId: opt.id })}
                             className={`cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                               selected
-                                ? 'bg-primary text-on-primary'
+                                ? 'bg-primary text-primary-foreground'
                                 : 'text-foreground-secondary hover:text-foreground'
                             }`}
                           >

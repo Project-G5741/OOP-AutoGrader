@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatPercent } from '../formatters.js';
+import { formatCompact, formatNumber, formatPercent } from '../formatters.js';
 
 describe('formatNumber', () => {
   it('floors fractional scores by default', () => {
@@ -15,5 +15,20 @@ describe('formatNumber', () => {
 
   it('appends suffix for percent helper', () => {
     expect(formatPercent(72.8)).toBe('72%');
+  });
+});
+
+describe('formatCompact', () => {
+  it('truncates thousands and never rounds up to the next unit', () => {
+    expect(formatCompact(999)).toBe('999');
+    expect(formatCompact(1000)).toBe('1K');
+    expect(formatCompact(999_999)).toBe('999.9K');
+    expect(formatCompact(1_000_000)).toBe('1M');
+    expect(formatCompact(999_999_999)).toBe('999.9M');
+  });
+
+  it('returns an em dash for empty values', () => {
+    expect(formatCompact(null)).toBe('—');
+    expect(formatCompact(undefined)).toBe('—');
   });
 });

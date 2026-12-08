@@ -397,7 +397,7 @@ export default function DropRateManagement() {
               type="button"
               onClick={handleSaveGacha}
               disabled={savingGacha || !gachaDirty || !gachaValidation.valid}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" />
               Save
@@ -524,7 +524,7 @@ export default function DropRateManagement() {
               type="button"
               onClick={handleSaveEgg}
               disabled={savingEgg || !eggDirty || !eggValidation.valid}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" />
               Save

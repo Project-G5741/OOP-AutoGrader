@@ -9,8 +9,11 @@ export const ROUTES = {
   lecturerFeedback: '/lecturer-feedback',
   lecturerTerms: '/lecturer-terms',
   lecturerRanking: '/lecturer-ranking',
+  lecturerBlitzBank: '/lecturer-blitz-bank',
   lecturerHolidays: '/lecturer-holidays',
+  lecturerGacha: '/lecturer-gacha',
   lecturerDropRates: '/lecturer-drop-rates',
+  lecturerPets: '/lecturer-pets',
   studentDashboard: '/student-dashboard',
   studentHistory: '/student-history',
   studentRanking: '/student-ranking',
@@ -166,8 +169,9 @@ export const LECTURER_NAV_TO_ROUTE = {
   reports: ROUTES.lecturerReport,
   feedback: ROUTES.lecturerFeedback,
   terms: ROUTES.lecturerTerms,
+  blitzBank: ROUTES.lecturerBlitzBank,
   holidays: ROUTES.lecturerHolidays,
-  dropRates: ROUTES.lecturerDropRates,
+  gacha: ROUTES.lecturerGacha,
 };
 
 export const LECTURER_ROUTE_TO_NAV = Object.fromEntries(
