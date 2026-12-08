@@ -63,7 +63,7 @@ class StudentMascotServiceTest {
     }
 
     @Test
-    void retiredGoat_isRejectedAndEquippedFallsBackToFox() {
+    void unknownEquippedMascot_fallsBackToFoxAndRejectsPurchase() {
         StudentStreakService streakService = mock(StudentStreakService.class);
         StudentMascotPurchaseRepository purchases = mock(StudentMascotPurchaseRepository.class);
         UserAccountRepository userAccounts = mock(UserAccountRepository.class);
@@ -77,15 +77,15 @@ class StudentMascotServiceTest {
         when(userAccounts.findById(userId)).thenReturn(Optional.of(user));
 
         StudentStreak streak = new StudentStreak();
-        streak.setEquippedMascot("goat");
+        streak.setEquippedMascot("not_a_mascot");
         when(streakService.find(userId)).thenReturn(Optional.of(streak));
 
         MascotShopView view = service.list(userId);
-        assertFalse(view.mascots().stream().anyMatch(m -> "goat".equals(m.id())));
+        assertFalse(view.mascots().stream().anyMatch(m -> "not_a_mascot".equals(m.id())));
         assertEquals("fox", view.equipped());
 
-        assertThrows(ResponseStatusException.class, () -> service.equip(userId, "goat"));
-        assertThrows(ResponseStatusException.class, () -> service.purchase(userId, "goat"));
+        assertThrows(ResponseStatusException.class, () -> service.equip(userId, "not_a_mascot"));
+        assertThrows(ResponseStatusException.class, () -> service.purchase(userId, "not_a_mascot"));
     }
 
     @Test

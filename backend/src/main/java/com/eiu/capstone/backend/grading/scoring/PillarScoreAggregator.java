@@ -9,7 +9,8 @@ import java.util.List;
  *
  * <p>Challenge score = weighted mean of the pillars applicable to that challenge. Declaration
  * (class) applies when {@code has_class} is true; MMD when {@code has_mmd} is true; testcase when
- * the challenge has at least one operational testcase. Default pillar weights are 1 (equal mean).
+ * {@code has_testcase} is true and the challenge has at least one operational testcase.
+ * Default pillar weights are 1 (equal mean).
  *
  * <p>Lab score = weighted mean across all rubric challenges; missing challenges count as 0.
  */

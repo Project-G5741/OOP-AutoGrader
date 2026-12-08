@@ -356,6 +356,7 @@ public class TestcaseRubricService {
         ChallengePillarApplicability.requireAtLeastOne(
                 challenge.isHasClass(),
                 challenge.isHasMmd(),
+                challenge.isHasTestcase(),
                 testcasePayloads.size(),
                 challenge.getName());
 

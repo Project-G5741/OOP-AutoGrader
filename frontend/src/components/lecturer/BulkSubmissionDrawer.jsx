@@ -70,7 +70,7 @@ export default function BulkSubmissionDrawer({
       || null;
   }, [indexed, selectedChallenge]);
 
-  // Challenge hasClass/hasMmd=false wins over a stale/missing scoreApplicability flag
+  // Challenge hasClass/hasMmd/hasTestcase=false wins over a stale/missing scoreApplicability flag
   // (e.g. ungraded challenge used to default applicability true in lab_result).
   const classApplicable = selectedChallenge?.hasClass !== false
     && bundle?.scoreApplicability?.class !== false
@@ -78,8 +78,9 @@ export default function BulkSubmissionDrawer({
   const mmdApplicable = selectedChallenge?.hasMmd !== false
     && bundle?.scoreApplicability?.mmd !== false
     && (bundle?.scoreApplicability?.mmd === true || selectedChallenge?.hasMmd === true);
-  const testcaseApplicable = bundle?.scoreApplicability?.testcase === true
-    || (Array.isArray(bundle?.testcases) && bundle.testcases.length > 0);
+  const testcaseApplicable = selectedChallenge?.hasTestcase !== false
+    && (bundle?.scoreApplicability?.testcase === true
+      || (Array.isArray(bundle?.testcases) && bundle.testcases.length > 0));
 
   useEffect(() => {
     if (!open) return;

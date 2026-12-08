@@ -71,6 +71,15 @@ export default function ChallengeDetailPanel({
             />
             Requires Declaration Test
           </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={challenge.hasTestcase !== false}
+              onChange={(e) => onMmdChange({ ...challenge, hasTestcase: e.target.checked })}
+              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+            />
+            Requires Operational Testcase
+          </label>
         </div>
       </div>
       <div className="flex gap-1 border-b border-border">

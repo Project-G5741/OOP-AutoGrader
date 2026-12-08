@@ -37,6 +37,7 @@ After applying a mirror SQL that a migrator already covers, restart the API (or 
 | `2026-09-26-rename-submission-testcase-result-key.sql` | manual-operator-only | One-shot rename |
 | `2026-10-06-user-account-create-at.sql` | manual-operator-only / JPA | Account timestamp |
 | `2026-10-14-challenge-has-class.sql` | manual-operator-only / JPA | Declaration applicability |
+| `2026-11-25-challenge-has-testcase.sql` | `ChallengeHasTestcaseSchemaMigrator` | OT applicability (`has_testcase`, default true) |
 | `2026-10-19-drop-user-account-date-of-birth.sql` | manual-operator-only | PII drop |
 | `2026-10-20-feedback-inbox.sql` | manual-operator-only / JPA | Feedback tables |
 | `2026-10-20-feedback-lecturer-response.sql` | manual-operator-only / JPA | Reply columns |

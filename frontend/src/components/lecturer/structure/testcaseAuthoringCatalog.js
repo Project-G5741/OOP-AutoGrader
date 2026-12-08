@@ -4,7 +4,7 @@ import {
   parseParamsArray,
   serializeParamsArray,
 } from './testcaseAuthoringTypes';
-import { buildChildrenByParentId } from './testcaseAuthoringHeritage';
+import { buildChildrenByParentId, buildParentsByChildId } from './testcaseAuthoringHeritage';
 
 function declaringTypeKey(declaringTypeId, declaringTypeOptions) {
   const opt = (declaringTypeOptions || []).find((item) => item.id === declaringTypeId);

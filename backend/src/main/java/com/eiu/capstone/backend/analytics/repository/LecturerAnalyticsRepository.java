@@ -1156,7 +1156,8 @@ public class LecturerAnalyticsRepository {
                 SELECT c.lab_id,
                        BOOL_OR(c.has_mmd),
                        BOOL_OR(c.has_class),
-                       BOOL_OR(EXISTS (SELECT 1 FROM testcase t WHERE t.challenge_id = c.id))
+                       BOOL_OR(c.has_testcase AND EXISTS (
+                           SELECT 1 FROM testcase t WHERE t.challenge_id = c.id))
                 FROM challenge c
                 WHERE c.lab_id IN (:labIds)
                 GROUP BY c.lab_id

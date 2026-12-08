@@ -16,9 +16,4 @@ public class WorkerSessionFactory {
     public WorkerSessionHandle open(Path submissionOrCompileRoot, int timeoutSeconds) {
         return WorkerSessionHandle.start(workerProcessClient, timeoutSeconds);
     }
-
-    /** Operational tests always use the local worker. The container runner is gone. */
-    public boolean isSandboxEnabled() {
-        return false;
-    }
 }

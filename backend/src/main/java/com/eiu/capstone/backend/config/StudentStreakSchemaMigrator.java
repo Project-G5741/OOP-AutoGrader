@@ -8,7 +8,6 @@ import jakarta.annotation.PostConstruct;
 
 /**
  * Ensures {@code student_daily_streak} exists on older PostgreSQL databases.
- * Clears retired exclusive mascot ids ({@code goat}, {@code gigi}) back to {@code fox}.
  * Desktop practice creates the same table through Hibernate {@code ddl-auto: update}.
  */
 @Component

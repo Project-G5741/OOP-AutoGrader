@@ -698,6 +698,7 @@ public class GradingService {
             int challengeNumber = Integer.parseInt(matcher.group(1));
             ChallengeRubric challengeRubric = rubric.challenge(challengeNumber).orElse(null);
             if (challengeRubric != null
+                    && challengeRubric.hasTestcase()
                     && !challengeRubric.testcases().isEmpty()
                     && folderResult.classFileCount > 0) {
                 return true;

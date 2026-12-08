@@ -27,7 +27,7 @@ This document describes every step of the OOP AutoGrader grading pipeline: how s
 
 ## 1. High-Level Architecture
 
-Each **challenge** in a lab is graded on up to **three independent pillars**. Declaration (class) applies when `has_class` is true; MMD applies when `has_mmd` is true; operational testcases apply when the challenge has at least one authored Unit/Composition row. A challenge must keep at least one applicable pillar. Student upload runs `TestcaseGrader` for applicable challenges (one worker session per upload when any challenge needs OT). Challenge `testcase_weight` scales the testcase pillar in student totals when applicable. When Declaration is off and OT does not apply, students may upload MMD-only (no `.java`); OT still requires Java even if Declaration is off.
+Each **challenge** in a lab is graded on up to **three independent pillars**. Declaration (class) applies when `has_class` is true; MMD applies when `has_mmd` is true; operational testcases apply when `has_testcase` is true and the challenge has at least one authored Unit/Composition row (authored rows may remain when the flag is off). A challenge must keep at least one applicable pillar. Student upload runs `TestcaseGrader` for applicable challenges (one worker session per upload when any challenge needs OT). Challenge `testcase_weight` scales the testcase pillar in student totals when applicable. When Declaration is off and OT does not apply, students may upload MMD-only (no `.java`); OT still requires Java even if Declaration is off.
 
 | Pillar | Input | Grader class | What is compared |
 |--------|-------|--------------|------------------|
@@ -606,7 +606,7 @@ Each dry-run or student-upload OT batch:
 2. Under the lease, challenge class parse uses session NDJSON `reflect`, then one NDJSON `batch` for all runnable OT (lab-wide for upload/bulk; one item for dry-run). Each item may carry its own `classesDir`. The worker runs items on a CPU-capped pool with a per-item platform-parent `URLClassLoader`, and returns per-item snapshots. Constructor results and static-factory object returns register `instanceName`. Instance-method returns do not overwrite the named receiver.
 3. The worker enforces `app.grading.testcase-invoke-timeout-seconds` (default **3s**) per batch item as **execution** wall-clock; the API transport wait is `⌈T/P⌉ × τ + 30s` return slack. On outer hang the API marks dirty, tree-kills, and respawns without releasing the host slot.
 
-At most one worker JVM runs on the host slot. Contending upload/bulk/dry-run/`--reflect` callers wait for that slot (`worker_slot_wait_ms`). Class-tab GET parse prefers one-shot worker `--reflect` (in-process fallback if the JAR is missing or reflect fails) and does not install the student deny policy. On Render, the OT worker does: set `STUDENT_DENY_ENABLED` and `STUDENT_DENY_REQUIRED` (see `docs/SANDBOX_RUNNER_DEPLOY.md`).
+At most one worker JVM runs on the host slot. Contending upload/bulk/dry-run/`--reflect` callers wait for that slot (`worker_slot_wait_ms`). Class-tab GET parse prefers one-shot worker `--reflect` (in-process fallback if the JAR is missing or reflect fails) and does not install the student deny policy. On Render, the OT worker does: set `STUDENT_DENY_ENABLED` and `STUDENT_DENY_REQUIRED`.
 
 Operator wipe SQL is `docs/sql/2026-09-23-operational-testcase-unit-composition.sql`. `TestcaseSchemaMigrator` applies it on startup when leftover types/columns remain, then `LabRubricCache.invalidateAll()`.
 
@@ -633,7 +633,7 @@ pillarPercentage = (Σ weightᵢ × accuracyᵢ) / (Σ weightᵢ) × 100
 challengePercentage = Σ (pillarWeight × pillarPct) / Σ pillarWeight
 ```
 
-Only **applicable** pillars are included: Declaration when `has_class`; MMD when `has_mmd`; operational testcases when the challenge has ≥1 authored testcase row. Lecturer-set `class_weight` / `mmd_weight` / `testcase_weight` default to 1.
+Only **applicable** pillars are included: Declaration when `has_class`; MMD when `has_mmd`; operational testcases when `has_testcase` and the challenge has ≥1 authored testcase row. Lecturer-set `class_weight` / `mmd_weight` / `testcase_weight` default to 1.
 
 ### 10.3 Lab percentage
 

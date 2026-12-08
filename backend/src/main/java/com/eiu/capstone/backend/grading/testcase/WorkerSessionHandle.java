@@ -5,12 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.eiu.capstone.backend.grading.rubric.InvocationRubric;
 import com.eiu.capstone.backend.model.InvocationKind;
-import com.eiu.capstone.backend.grading.testcase.transport.WorkerTransport;
 import com.eiu.capstone.backend.grading.testcase.worker.WorkerInvokeEngine;
 import com.eiu.capstone.backend.grading.testcase.worker.WorkerIpc;
 
@@ -30,9 +28,7 @@ public final class WorkerSessionHandle implements AutoCloseable {
     private String spawnFailure;
     private final AtomicInteger respawns = new AtomicInteger();
     private final long spawnMs;
-    private UnaryOperator<String> classesDirMapper;
-    private final boolean remote;
-    private final Supplier<RemoteSessionParts> remoteReopen;
+    private final UnaryOperator<String> classesDirMapper;
     private volatile boolean dirty;
 
     private WorkerSessionHandle(WorkerProcessClient client,
@@ -41,9 +37,7 @@ public final class WorkerSessionHandle implements AutoCloseable {
                                 String spawnFailure,
                                 long spawnMs,
                                 List<String> restartCommand,
-                                UnaryOperator<String> classesDirMapper,
-                                boolean remote,
-                                Supplier<RemoteSessionParts> remoteReopen) {
+                                UnaryOperator<String> classesDirMapper) {
         this.client = client;
         this.timeoutSeconds = timeoutSeconds;
         this.session = session;
@@ -51,18 +45,16 @@ public final class WorkerSessionHandle implements AutoCloseable {
         this.spawnMs = spawnMs;
         this.restartCommand = restartCommand;
         this.classesDirMapper = classesDirMapper == null ? UnaryOperator.identity() : classesDirMapper;
-        this.remote = remote;
-        this.remoteReopen = remoteReopen;
     }
 
     public static WorkerSessionHandle start(WorkerProcessClient client, int timeoutSeconds) {
         long started = System.currentTimeMillis();
         try {
             return new WorkerSessionHandle(client, timeoutSeconds, client.start(), null,
-                    System.currentTimeMillis() - started, null, UnaryOperator.identity(), false, null);
+                    System.currentTimeMillis() - started, null, UnaryOperator.identity());
         } catch (WorkerSpawnException e) {
             return new WorkerSessionHandle(client, timeoutSeconds, null, e.getMessage(),
-                    System.currentTimeMillis() - started, null, UnaryOperator.identity(), false, null);
+                    System.currentTimeMillis() - started, null, UnaryOperator.identity());
         }
     }
 
@@ -72,42 +64,20 @@ public final class WorkerSessionHandle implements AutoCloseable {
         long started = System.currentTimeMillis();
         try {
             return new WorkerSessionHandle(client, timeoutSeconds, client.startCommand(command), null,
-                    System.currentTimeMillis() - started, command, UnaryOperator.identity(), false, null);
+                    System.currentTimeMillis() - started, command, UnaryOperator.identity());
         } catch (WorkerSpawnException e) {
             return new WorkerSessionHandle(client, timeoutSeconds, null, e.getMessage(),
-                    System.currentTimeMillis() - started, command, UnaryOperator.identity(), false, null);
+                    System.currentTimeMillis() - started, command, UnaryOperator.identity());
         }
-    }
-
-    public static WorkerSessionHandle startTransport(WorkerTransport transport,
-                                                     int timeoutSeconds,
-                                                     UnaryOperator<String> classesDirMapper,
-                                                     long spawnMs,
-                                                     boolean remote) {
-        return startTransport(transport, timeoutSeconds, classesDirMapper, spawnMs, remote, null);
-    }
-
-    public static WorkerSessionHandle startTransport(WorkerTransport transport,
-                                                     int timeoutSeconds,
-                                                     UnaryOperator<String> classesDirMapper,
-                                                     long spawnMs,
-                                                     boolean remote,
-                                                     Supplier<RemoteSessionParts> remoteReopen) {
-        return new WorkerSessionHandle(null, timeoutSeconds, new WorkerSession(transport), null,
-                spawnMs, null, classesDirMapper, remote, remoteReopen);
-    }
-
-    public static WorkerSessionHandle failedRemote(String message, long spawnMs) {
-        return new WorkerSessionHandle(null, 5, null, message, spawnMs, null, UnaryOperator.identity(), true, null);
     }
 
     /** Local-worker failure with no live session (tests + callers that already know spawn failed). */
     public static WorkerSessionHandle failedLocal(String message, long spawnMs) {
-        return new WorkerSessionHandle(null, 5, null, message, spawnMs, null, UnaryOperator.identity(), false, null);
+        return new WorkerSessionHandle(null, 5, null, message, spawnMs, null, UnaryOperator.identity());
     }
 
     private String infraFallbackMessage() {
-        return remote ? SandboxInfraErrors.STUDENT_MESSAGE : LocalWorkerInfraErrors.STUDENT_MESSAGE;
+        return LocalWorkerInfraErrors.STUDENT_MESSAGE;
     }
 
     public long spawnMs() {
@@ -377,28 +347,6 @@ public final class WorkerSessionHandle implements AutoCloseable {
 
     private void respawnLocked() {
         clearSessionLocked();
-        if (remote) {
-            if (remoteReopen == null) {
-                return;
-            }
-            try {
-                RemoteSessionParts parts = remoteReopen.get();
-                if (parts == null || parts.transport() == null) {
-                    spawnFailure = SandboxInfraErrors.STUDENT_MESSAGE;
-                    return;
-                }
-                session = new WorkerSession(parts.transport());
-                if (parts.classesDirMapper() != null) {
-                    classesDirMapper = parts.classesDirMapper();
-                }
-                spawnFailure = null;
-                respawns.incrementAndGet();
-            } catch (RuntimeException e) {
-                session = null;
-                spawnFailure = e.getMessage() != null ? e.getMessage() : SandboxInfraErrors.STUDENT_MESSAGE;
-            }
-            return;
-        }
         if (client == null) {
             return;
         }
@@ -466,11 +414,4 @@ public final class WorkerSessionHandle implements AutoCloseable {
                 snapshotFieldNames,
                 snapshotFieldAliases);
     }
-
-    /**
-     * Fresh remote transport + classes-dir mapper after a hang kill.
-     */
-    public record RemoteSessionParts(
-            com.eiu.capstone.backend.grading.testcase.transport.WorkerTransport transport,
-            UnaryOperator<String> classesDirMapper) {}
 }

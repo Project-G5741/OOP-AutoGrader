@@ -4,23 +4,22 @@ import { listCatalogMascots, mascotArt, mascotOfferVisibleInShop } from './stude
 import { filterShopOffers } from './MascotShop';
 
 describe('mascot catalog', () => {
-  it('lists each mascot once and excludes retired goat', () => {
+  it('lists each mascot once with a single Ice Queen entry', () => {
     const ids = listCatalogMascots().map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).not.toContain('goat');
     expect(ids.filter((id) => id === 'ice_queen')).toEqual(['ice_queen']);
     expect(listCatalogMascots().filter((item) => item.name === 'Ice Queen')).toHaveLength(1);
   });
 
   it('resolves hyphenated ice queen onto the canonical sheet and falls back to fox for unknown ids', () => {
-    expect(mascotArt('goat').id).toBe('fox');
+    expect(mascotArt('not_a_mascot').id).toBe('fox');
     expect(mascotArt('ice-queen').id).toBe('ice_queen');
     expect(mascotArt('ice_queen').directions).toBe('/mascots/ice-queen-directions.webp');
   });
 
-  it('keeps Ice Queen dialogue on the canonical profile and falls back to fox for retired ids', () => {
+  it('keeps Ice Queen dialogue on the canonical profile and falls back to fox for unknown ids', () => {
     expect(getMascotProfile('ice-queen')).toBe(getMascotProfile('ice_queen'));
-    expect(getMascotProfile('goat')).toBe(getMascotProfile('fox'));
+    expect(getMascotProfile('not_a_mascot')).toBe(getMascotProfile('fox'));
   });
 
   it('hides exclusive mascots in the shop unless the API offers them', () => {

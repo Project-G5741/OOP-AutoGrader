@@ -37,7 +37,7 @@ export function collectDescendantClassIds(rootClassId, childrenByParentId) {
   return descendants;
 }
 
-function buildParentsByChildId(childrenByParentId) {
+export function buildParentsByChildId(childrenByParentId) {
   const parentsByChildId = new Map();
   (childrenByParentId || new Map()).forEach((children, parentId) => {
     (children || []).forEach((childId) => {

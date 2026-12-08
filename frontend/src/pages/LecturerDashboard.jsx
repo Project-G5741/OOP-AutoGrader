@@ -1330,6 +1330,7 @@ export default function LecturerDashboard({ user, onLogout }) {
         challengeLabel={activeChallengeTab ? challengeTabLabel(activeChallengeTab.challenge, activeChallengeTab.index) : 'Challenge'}
         hasMmd={activeChallengeTab?.challenge?.hasMmd}
         hasClass={activeChallengeTab?.challenge?.hasClass}
+        hasTestcase={activeChallengeTab?.challenge?.hasTestcase}
         student={selectedChallengeStudent}
       />
     </>

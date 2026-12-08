@@ -100,6 +100,7 @@ public class DesktopPackStructureMapper {
                 relations,
                 challenge.hasMmd(),
                 challenge.hasClass(),
+                challenge.hasTestcase(),
                 challenge.weight(),
                 challenge.classWeight(),
                 challenge.mmdWeight(),

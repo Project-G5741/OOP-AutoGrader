@@ -153,7 +153,7 @@ public final class AttemptPillarRecovery {
 
     private static Pillar operationalPillar(ChallengeRubric challenge, ChallengeSource source, Sources sources) {
         List<TestcaseRubric> testcases = challenge.testcases() == null ? List.of() : challenge.testcases();
-        if (testcases.isEmpty()) {
+        if (!challenge.hasTestcase() || testcases.isEmpty()) {
             return Pillar.na();
         }
         if (source == null) {

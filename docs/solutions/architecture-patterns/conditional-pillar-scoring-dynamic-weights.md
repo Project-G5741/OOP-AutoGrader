@@ -75,7 +75,7 @@ the aggregator accumulates a running sum and count, adding each pillar only if i
 ```
 
 Declaration, MMD, and Testcase are each folded in only when their flag is true (`has_class`,
-`has_mmd`, OT row presence). The aggregator no longer seeds Declaration as always-on. Adding
+`has_mmd`, `has_testcase` plus OT row presence). The aggregator no longer seeds Declaration as always-on. Adding
 another conditional pillar means one more `if (flagApplicable)` fold — no rewrite of existing
 branches.
 
@@ -84,10 +84,10 @@ branches.
 A zero score is ambiguous ("scored zero" vs. "doesn't apply"), so applicability is carried as
 its own boolean at every layer instead of being inferred from the score value:
 
-- `Challenge.hasMmd` / `Challenge.hasClass` (JPA entity)
-- `ChallengeRubric.hasMmd` / `hasClass`
-- `ChallengeStructureDTO.hasMmd` / `hasClass`
-- `GradingPipeline` computes all three flags explicitly before scoring (`hasClass()`, `hasMmd()`, OT rows non-empty)
+- `Challenge.hasMmd` / `Challenge.hasClass` / `Challenge.hasTestcase` (JPA entity)
+- `ChallengeRubric.hasMmd` / `hasClass` / `hasTestcase`
+- `ChallengeStructureDTO.hasMmd` / `hasClass` / `hasTestcase`
+- `GradingPipeline` computes all three flags explicitly before scoring (`hasClass()`, `hasMmd()`, `hasTestcase() &&` OT rows non-empty)
 - `ChallengeDetailBundleDTO.scoreApplicability` is a `Map<String, Boolean>` (keys `"class"`, `"mmd"`,
   `"testcase"`) that ships to the frontend as the single source of truth.
 - The frontend mirrors this discipline instead of re-deriving applicability from the score:
@@ -193,7 +193,19 @@ default:
 
 Both legacy overloads default `hasMmd=true` — matching the migration default, so old callers that
 never knew about MMD applicability keep behaving exactly as before. `ChallengeStructureDTO`
-follows the identical shape.
+follows the identical shape. The same overload chain later defaulted `hasClass` and `hasTestcase`
+to `true`.
+
+### (f) Jackson `@JsonDeserialize` for omitted pillar flags (not Java ctor defaults alone)
+
+Java ctor / record-component defaults do **not** apply when Jackson builds the record from JSON
+that simply omits the property: a missing `boolean` deserializes as `false`. That silently
+turned OT off for old desktop packs and structure payloads that predated `hasTestcase`.
+
+Fix: annotate the new flag with `@JsonDeserialize(using = DefaultTrueBooleanDeserializer.class)`
+(`getAbsentValue` / `getNullValue` → `true`; explicit `false` stays false). Applied on
+`ChallengeRubric.hasTestcase` and `ChallengeStructureDTO.hasTestcase` so pack import and
+structure PUT share the DB default of on.
 
 ## Why This Matters
 

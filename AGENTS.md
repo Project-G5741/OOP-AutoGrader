@@ -100,6 +100,7 @@ Default section order:
 | `docs/sql/README.md` | Operator SQL inventory: migrator = cloud schema SoT; dated `.sql` files are mirrors/archive (no Flyway) |
 | `docs/sql/2026-10-13-schema-baseline-reconstructed.sql` | Empty-DB PostgreSQL baseline reconstructed from JPA + operator SQL (not a live dump); use when Neon/introspection is unavailable |
 | `docs/sql/2026-10-14-challenge-has-class.sql` | Operator-run: `challenge.has_class` (Declaration applicability, default true) |
+| `docs/sql/2026-11-25-challenge-has-testcase.sql` | Operator-run: `challenge.has_testcase` (OT applicability, default true). Startup migrator `ChallengeHasTestcaseSchemaMigrator` applies the same column on PostgreSQL |
 | `docs/sql/2026-10-19-drop-user-account-date-of-birth.sql` | Operator-run: drop `user_account.date_of_birth` (PII removal) |
 | `docs/sql/2026-10-20-feedback-inbox.sql` | Operator-run: `feedback_item` + `feedback_attachment` (Bug/Contribution inbox) |
 | `docs/sql/2026-10-20-feedback-lecturer-response.sql` | Operator-run: `feedback_item.lecturer_response` + `response_at` |

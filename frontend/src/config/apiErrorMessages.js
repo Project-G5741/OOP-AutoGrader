@@ -89,6 +89,7 @@ export const BACKEND_MESSAGE_CONTEXTS = [
   'bulk-grade',
   'mascot-code',
   'streak-pet',
+  'upload',
   'oop-blitz',
   'oop-blitz-bank',
 ];
@@ -120,4 +121,5 @@ export const CLIENT_VALIDATION_PREFIXES = [
   'Complete the',
   'Check the testcase',
   'Add reference Java',
+  'Sandbox is starting',
 ];
