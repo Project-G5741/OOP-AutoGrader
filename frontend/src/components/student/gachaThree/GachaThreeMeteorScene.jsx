@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   clamp01,
+  createCrystalGemGeometry,
   createRefractiveGemAssembly,
   createStarFlareTexture,
   disposeScene,

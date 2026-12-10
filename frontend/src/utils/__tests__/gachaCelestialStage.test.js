@@ -123,4 +123,31 @@ describe('GachaCelestialStage rarity & Genshin summary helpers', () => {
       expect(src, `${rel} contains forbidden CSS/SVG ramp`).not.toMatch(forbidden);
     }
   });
+
+  it('imports FastForward in meteor and single-reveal stages used after a roll', () => {
+    const stages = [
+      'src/components/student/gachaCelestial/GenshinMeteorCutscene.jsx',
+      'src/components/student/gachaCelestial/GenshinSingleRevealStage.jsx',
+    ];
+    for (const rel of stages) {
+      const src = readFileSync(resolve(process.cwd(), rel), 'utf8');
+      expect(src, `${rel} uses FastForward`).toMatch(/<FastForward\b/);
+      expect(
+        src,
+        `${rel} must import FastForward from lucide-react (missing import blanks Crystal Wheel after roll)`,
+      ).toMatch(/import\s*\{[^}]*\bFastForward\b[^}]*\}\s*from\s*['"]lucide-react['"]/);
+    }
+  });
+
+  it('imports createCrystalGemGeometry in the meteor WebGL scene used after a roll', () => {
+    const rel = 'src/components/student/gachaThree/GachaThreeMeteorScene.jsx';
+    const src = readFileSync(resolve(process.cwd(), rel), 'utf8');
+    expect(src, `${rel} uses createCrystalGemGeometry`).toMatch(/\bcreateCrystalGemGeometry\s*\(/);
+    expect(
+      src,
+      `${rel} must import createCrystalGemGeometry (missing import crashes meteor setup after roll)`,
+    ).toMatch(
+      /import\s*\{[^}]*\bcreateCrystalGemGeometry\b[^}]*\}\s*from\s*['"]\.\/gachaThreeShared['"]/,
+    );
+  });
 });
