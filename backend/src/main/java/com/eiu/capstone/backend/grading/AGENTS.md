@@ -19,7 +19,7 @@ Grade lab submissions: Java `.class` reflection and MMD diagram comparison on st
 | `grading/testcase/WorkerProcessClient.java` | Spawn thin worker JAR locally, env allowlist, stderr cap, respawn without releasing the host slot; resolves jar path with Docker then local Maven fallbacks when configured path is missing. OT `start()` adds the student-deny JVM flags when `app.grading.student-deny.enabled` is true; `--reflect` does not |
 | `grading/testcase/WorkerSessionFactory.java` | Always starts the local worker |
 | `grading/testcase/LocalWorkerInfraErrors.java` | Student-facing local worker IPC/spawn fallback (`Operational test worker unavailable`) |
-| `grading/testcase/worker/StudentDenyPolicy.java` | Render OT deny for student frames. Blocked calls return `This call was blocked.` and grade as `FAILED` |
+| `grading/testcase/worker/StudentDenyPolicy.java` | Render OT deny for student frames (allows `.class` reads under the test classes dir, `/dev/random` `/dev/urandom` for `SecureRandom`, and `$JAVA_HOME/lib/tzdb.dat` for `LocalDate.now()`). Blocked calls return `This call was blocked.` and grade as `FAILED` |
 | `grading/testcase/transport/*` | `ProcessWorkerTransport` (local NDJSON, chunked line reads) |
 | `grading/testcase/ProcessTreeKiller.java` | Descendants-first `destroyForcibly` then root |
 | `grading/testcase/WorkerSessionHandle.java` | Worker JVM session; session `reflect` + batch; dirty-bit on hang/abort; transport wait `⌈T/P⌉×τ+30`; respawn keeps the host slot |

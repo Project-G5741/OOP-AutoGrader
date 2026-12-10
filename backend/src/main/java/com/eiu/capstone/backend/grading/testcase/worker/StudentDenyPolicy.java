@@ -8,16 +8,24 @@ import java.security.Permission;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Java-level deny for student operational-test code on the Render worker.
  * The harness is allowed through. Student frames cannot use the network,
- * start a process, or touch the filesystem except to read their own {@code .class} files.
+ * start a process, or touch the filesystem except to read their own {@code .class}
+ * files, OS entropy devices ({@code UUID.randomUUID()} / {@code SecureRandom}),
+ * and the JDK timezone database ({@code LocalDate.now()} / {@code ZoneId}).
  */
 public final class StudentDenyPolicy {
 
     public static final String BLOCKED_MESSAGE = "This call was blocked.";
     public static final String SYSPROP = "app.grading.student-deny";
+
+    /** Linux NativePRNG paths; read-only so {@code UUID.randomUUID()} can run under deny. */
+    private static final Set<String> ENTROPY_DEVICE_NAMES = Set.of("random", "urandom");
+
+    private static final String TZDB_FILE_NAME = "tzdb.dat";
 
     private static final List<Path> CLASS_ROOTS = new ArrayList<>();
 
@@ -49,7 +57,9 @@ public final class StudentDenyPolicy {
         if (!studentOnStack(stack)) {
             return false;
         }
-        return !allowedClassFileRead(permission);
+        return !allowedClassFileRead(permission)
+                && !allowedEntropyDeviceRead(permission)
+                && !allowedJdkTimezoneRead(permission);
     }
 
     private static boolean sensitive(Permission permission) {
@@ -94,21 +104,8 @@ public final class StudentDenyPolicy {
     }
 
     private static boolean allowedClassFileRead(Permission permission) {
-        if (!(permission instanceof FilePermission filePermission)) {
-            return false;
-        }
-        String actions = filePermission.getActions() == null ? "" : filePermission.getActions();
-        if (!"read".equals(actions)) {
-            return false;
-        }
-        String name = filePermission.getName();
-        if (name == null || name.isBlank() || name.contains("*")) {
-            return false;
-        }
-        Path path;
-        try {
-            path = Path.of(name).toAbsolutePath().normalize();
-        } catch (Exception e) {
+        Path path = absoluteReadPath(permission);
+        if (path == null) {
             return false;
         }
         if (path.getFileName() == null || !readableUnderRoot(path.getFileName().toString())) {
@@ -122,6 +119,62 @@ public final class StudentDenyPolicy {
             }
         }
         return false;
+    }
+
+    /** Allow {@code /dev/random} and {@code /dev/urandom} reads only (not other {@code /dev} nodes). */
+    private static boolean allowedEntropyDeviceRead(Permission permission) {
+        Path path = absoluteReadPath(permission);
+        if (path == null || path.getNameCount() < 2) {
+            return false;
+        }
+        String device = path.getFileName().toString();
+        if (!ENTROPY_DEVICE_NAMES.contains(device)) {
+            return false;
+        }
+        return "dev".equals(path.getName(path.getNameCount() - 2).toString());
+    }
+
+    /**
+     * Allow read of {@code $JAVA_HOME/lib/tzdb.dat} so a cold worker can serve
+     * {@code LocalDate.now()} under deny without warming the zone rules first.
+     */
+    private static boolean allowedJdkTimezoneRead(Permission permission) {
+        Path path = absoluteReadPath(permission);
+        if (path == null || path.getFileName() == null) {
+            return false;
+        }
+        if (!TZDB_FILE_NAME.equals(path.getFileName().toString())) {
+            return false;
+        }
+        String javaHome = System.getProperty("java.home");
+        if (javaHome == null || javaHome.isBlank()) {
+            return false;
+        }
+        try {
+            Path home = Path.of(javaHome).toAbsolutePath().normalize();
+            return path.startsWith(home);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static Path absoluteReadPath(Permission permission) {
+        if (!(permission instanceof FilePermission filePermission)) {
+            return null;
+        }
+        String actions = filePermission.getActions() == null ? "" : filePermission.getActions();
+        if (!"read".equals(actions)) {
+            return null;
+        }
+        String name = filePermission.getName();
+        if (name == null || name.isBlank() || name.contains("*")) {
+            return null;
+        }
+        try {
+            return Path.of(name).toAbsolutePath().normalize();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static final class DenyManager extends SecurityManager {
