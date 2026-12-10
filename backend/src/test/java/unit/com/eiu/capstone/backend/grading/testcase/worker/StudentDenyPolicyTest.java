@@ -86,6 +86,40 @@ class StudentDenyPolicyTest {
         assertTrue(denied(new RuntimePermission("exitVM.0")));
     }
 
+    @Test
+    void studentEntropyDeviceReadIsAllowed() {
+        assertFalse(denied(new FilePermission("/dev/urandom", "read")));
+        assertFalse(denied(new FilePermission("/dev/random", "read")));
+    }
+
+    @Test
+    void studentOtherDevReadIsDenied() {
+        assertTrue(denied(new FilePermission("/dev/null", "read")));
+        assertTrue(denied(new FilePermission("/dev/sda", "read")));
+    }
+
+    @Test
+    void studentEntropyDeviceWriteIsDenied() {
+        assertTrue(denied(new FilePermission("/dev/urandom", "write")));
+    }
+
+    @Test
+    void studentJdkTzdbReadIsAllowed() {
+        Path tzdb = Path.of(System.getProperty("java.home"), "lib", "tzdb.dat");
+        assertFalse(denied(new FilePermission(tzdb.toString(), "read")));
+    }
+
+    @Test
+    void studentNonJdkTzdbReadIsDenied(@TempDir Path dir) {
+        assertTrue(denied(new FilePermission(dir.resolve("tzdb.dat").toString(), "read")));
+    }
+
+    @Test
+    void studentJdkTzdbWriteIsDenied() {
+        Path tzdb = Path.of(System.getProperty("java.home"), "lib", "tzdb.dat");
+        assertTrue(denied(new FilePermission(tzdb.toString(), "write")));
+    }
+
     private static boolean denied(Permission permission) {
         return StudentDenyPolicy.isDenied(permission, new Class<?>[] {studentType});
     }

@@ -42,7 +42,7 @@ Per challenge, pillars run in order: class reflection, then MMD (when applicable
 
 ### Invocation runner — isolated worker
 
-**Pattern:** Operational invoke runs in a thin worker JAR. The API kills the process tree on timeout and respawns without releasing the slot. Student `URLClassLoader` parent is the platform loader. Stdout is capped at 65536 bytes. Worker env is allowlisted (not a `/proc` or filesystem jail). On Render, `STUDENT_DENY_ENABLED=true` adds a Java deny policy for student frames only; a blocked call fails that test with `This call was blocked.` This PC and both desktop apps leave the flag off.
+**Pattern:** Operational invoke runs in a thin worker JAR. The API kills the process tree on timeout and respawns without releasing the slot. Student `URLClassLoader` parent is the platform loader. Stdout is capped at 65536 bytes. Worker env is allowlisted (not a `/proc` or filesystem jail). On Render, `STUDENT_DENY_ENABLED=true` adds a Java deny policy for student frames only (`.class` reads under the test classes dir, `/dev/random` `/dev/urandom` for `SecureRandom` / `UUID.randomUUID()`, and `$JAVA_HOME/lib/tzdb.dat` for `LocalDate.now()`); a blocked call fails that test with `This call was blocked.` This PC and both desktop apps leave the flag off.
 
 **Anti-pattern:** Invoking student methods in the API JVM, launching the worker with `PropertiesLauncher` / the API fat JAR, treating env allowlist as host secret safety, or loading student classes in the API process when the deny flag is on.
 
