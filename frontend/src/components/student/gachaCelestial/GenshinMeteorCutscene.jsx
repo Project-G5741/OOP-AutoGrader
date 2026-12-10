@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { FastForward } from 'lucide-react';
 import { GachaThreeMeteorScene } from '../GachaThreeScene';
 import { AutoSkipToggleButton } from './AutoSkipToggleButton';
 import { CelestiaStageBackdrop } from './CelestiaStageBackdrop';

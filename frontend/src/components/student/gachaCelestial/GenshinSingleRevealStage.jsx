@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, FastForward } from 'lucide-react';
 import { GachaThreeRevealStage } from '../GachaThreeScene';
 import { Mascot } from '../MascotSprite';
 import { mascotArt } from '../studentMascots';
