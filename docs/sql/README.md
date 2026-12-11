@@ -61,11 +61,13 @@ After applying a mirror SQL that a migrator already covers, restart the API (or 
 | `2026-11-14-mascot-practice-token.sql` | `MascotPracticeTokenSchemaMigrator` | Practice JWT tables |
 | `2026-11-15-student-notification-read.sql` | `StudentNotificationReadSchemaMigrator` | Durable bell read-receipt keys |
 | `2026-11-15-student-notification-dismiss.sql` | `StudentNotificationDismissSchemaMigrator` | Durable bell forever-hide dismiss keys |
-| `2026-11-16-lab-ai-enabled.sql` | `LabAiEnabledSchemaMigrator` | `lab.ai_enabled` default false |
-| `2026-11-16-ai-feedback-cache.sql` | `AiFeedbackCacheSchemaMigrator` | Validated Conceptual hint cache |
-| `2026-11-16-ai-feedback-cache-challenge-scope.sql` | `AiFeedbackCacheSchemaMigrator` | Widen `ai_feedback_cache.learning_area` to VARCHAR(64) for challenge keys |
-| `2026-11-16-ai-student-credential.sql` | `AiStudentCredentialSchemaMigrator` | Encrypted Gemini key + token budget per student |
-| `2026-11-17-ai-credential-key-invalid.sql` | `AiStudentCredentialSchemaMigrator` | `ai_student_credential.key_invalid` failure flag for early toast warning |
+| `2026-11-16-lab-ai-enabled.sql` | *(removed)* | Historical: added `lab.ai_enabled` |
+| `2026-11-16-ai-feedback-cache.sql` | *(removed)* | Historical: `ai_feedback_cache` |
+| `2026-11-16-ai-feedback-cache-challenge-scope.sql` | *(removed)* | Historical: widen learning_area |
+| `2026-11-16-ai-student-credential.sql` | *(removed)* | Historical: `ai_student_credential` |
+| `2026-11-17-ai-assisted-grading-baseline.sql` | *(removed)* | Historical: `ai_grading_*` tables + `lab.ai_grading_enabled` |
+| `2026-11-17-ai-credential-key-invalid.sql` | *(removed)* | Historical: `key_invalid` column |
+| `2026-12-11-drop-ai-features.sql` | `AiFeaturesRemovalSchemaMigrator` | Drop all AI assistant + AI grading tables and lab AI columns |
 | `2026-11-18-mascot-goat-id.sql` | `StudentStreakSchemaMigrator` | Rename stored exclusive mascot id `gigi` to `goat` |
 | `2026-11-18-student-gacha-pity.sql` | `StudentStreakSchemaMigrator` | `student_daily_streak.gacha_pity_count` (0–80) |
 | `2026-11-18-student-gacha-points-pref.sql` | `StudentStreakSchemaMigrator` | Vietnam-day remember for spending points on gacha rolls |

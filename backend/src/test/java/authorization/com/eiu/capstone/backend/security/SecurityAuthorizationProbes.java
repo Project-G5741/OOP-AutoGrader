@@ -69,10 +69,6 @@ final class SecurityAuthorizationProbes {
             return "ok";
         }
 
-        @PatchMapping("/labs/{labId}/ai-enabled")
-        String aiEnabled(@PathVariable UUID labId) {
-            return "ok";
-        }
     }
 
     @RestController

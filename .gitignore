@@ -65,3 +65,15 @@ supabase/.branches/
 
 # Local mascot draft materials
 /mascot-materials/
+
+# AI-assisted grading & Main demo local calibration (keys, submissions, batch exports)
+backend/.local-training/
+**/gemini-api-key.txt
+**/deepseek-api-key.txt
+**/ai-main_*.json
+**/grading-result*.xlsx
+**/grading-batch-summary.json
+**/main-sol-compare-report.xlsx
+**/main-sol-compare.log
+**/grading-ai-run.log
+scripts/__pycache__/

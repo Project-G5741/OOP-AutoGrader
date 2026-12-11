@@ -1,4 +1,4 @@
-import { LogOut, User, Home, Clock, Lock, Trophy, GraduationCap, Presentation, KeyRound, Copy, RefreshCw } from 'lucide-react';
+import { LogOut, User, Home, Clock, Lock, Trophy, GraduationCap, Presentation, Copy, RefreshCw } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
 import { useEffect, useRef, useState } from 'react';
@@ -202,11 +202,6 @@ export default function Header({
                     {showChangePassword && (
                     <button onClick={() => handleMenu('changePassword')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-secondary">
                       <Lock className="h-4 w-4 text-foreground-secondary" /> Change Password
-                    </button>
-                    )}
-                    {showMascotPracticeToken && (
-                    <button onClick={() => handleMenu('aiSettings')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-secondary">
-                      <KeyRound className="h-4 w-4 text-foreground-secondary" /> Import API Key
                     </button>
                     )}
                     {showMascotPracticeToken && (
