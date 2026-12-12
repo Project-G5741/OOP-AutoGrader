@@ -1,0 +1,22 @@
+classDiagram
+    class IPlugin {
+        <<interface>>
+        +execute() void
+    }
+    class PluginManager {
+        -List~IPlugin~ plugins
+        +PluginManager()
+        +register(IPlugin plugin) void
+        +runAll() void
+    }
+    class PrintPlugin {
+        +PrintPlugin()
+        +execute() void
+    }
+    class SavePlugin {
+        +SavePlugin()
+        +execute() void
+    }
+    SavePlugin ..|> IPlugin
+    PrintPlugin ..|> IPlugin
+    PluginManager --> IPlugin

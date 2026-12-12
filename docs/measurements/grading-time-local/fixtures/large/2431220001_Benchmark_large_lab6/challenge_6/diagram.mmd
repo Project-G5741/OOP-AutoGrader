@@ -1,0 +1,34 @@
+classDiagram
+    class Bike {
+        +Bike()
+        +drive() void
+        +carryPassengers() void
+    }
+    class Car {
+        +Car()
+        +drive() void
+        +carryPassengers() void
+    }
+    class ICargoCarrier {
+        <<interface>>
+        +carryCargo() void
+    }
+    class IDrivable {
+        <<interface>>
+        +drive() void
+    }
+    class IPassengerCarrier {
+        <<interface>>
+        +carryPassengers() void
+    }
+    class Truck {
+        +Truck()
+        +drive() void
+        +carryCargo() void
+    }
+    Car ..|> IDrivable
+    Car ..|> IPassengerCarrier
+    Bike ..|> IDrivable
+    Bike ..|> IPassengerCarrier
+    Truck ..|> IDrivable
+    Truck ..|> ICargoCarrier

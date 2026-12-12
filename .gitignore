@@ -6,6 +6,8 @@ dist-desktop-lecturer/
 frontend/dist-desktop/
 frontend/dist-desktop-lecturer/
 .cursor/vendor/
+# Local grading temp storage (app.storage.submission-base-dir) and sample uploads
+/submissions/
 /Submission/
 .env
 /tmp-*.json

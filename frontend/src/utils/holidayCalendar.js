@@ -14,12 +14,12 @@ import { authHeaders } from './authHeaders';
  * 6. Children's Day (01/06)
  * 7. Mid-Autumn Festival (14/08–15/08 lunar)
  *
- * Default window rule: [startDate - 20 days, endDate].
+ * Default window rule: [startDate - 10 days, endDate].
  * Admin early activation rule: Admin can enable a holiday early from `earlyStartDate`
  * through `endDate`; once `todayIso > endDate`, the early activation turns off automatically.
  */
 
-export const HOLIDAY_WINDOW_PRE_DAYS = 20;
+export const HOLIDAY_WINDOW_PRE_DAYS = 10;
 export const HOLIDAY_ADMIN_CONFIG_KEY = 'oop-holiday-admin-config';
 export const HOLIDAY_DEV_OVERRIDE_KEY = 'oop-dev-holiday-override';
 export const HOLIDAY_PREVIEW_CHANGE_EVENT = 'oop-holiday-preview-change';
@@ -134,7 +134,7 @@ export function getLocalVietnamDateIso(now = new Date()) {
 
 export function normalizeAdminHolidayConfig(raw) {
   if (!raw || typeof raw !== 'object') {
-    return { schedules: {} };
+    return { schedules: {}, forceDefault: false };
   }
   const rawSchedules =
     raw.schedules && typeof raw.schedules === 'object' ? raw.schedules : {};
@@ -157,19 +157,19 @@ export function normalizeAdminHolidayConfig(raw) {
         : 0,
     };
   }
-  return { schedules };
+  return { schedules, forceDefault: Boolean(raw.forceDefault) };
 }
 
 export function readAdminHolidayConfig() {
   if (typeof window === 'undefined') {
-    return { schedules: {} };
+    return { schedules: {}, forceDefault: false };
   }
   try {
     const raw = localStorage.getItem(HOLIDAY_ADMIN_CONFIG_KEY);
-    if (!raw) return { schedules: {} };
+    if (!raw) return { schedules: {}, forceDefault: false };
     return normalizeAdminHolidayConfig(JSON.parse(raw));
   } catch {
-    return { schedules: {} };
+    return { schedules: {}, forceDefault: false };
   }
 }
 
@@ -301,6 +301,9 @@ export function resolveActiveHolidayForDate(isoDate, adminConfig = null) {
   const normalizedAdmin = adminConfig
     ? normalizeAdminHolidayConfig(adminConfig)
     : null;
+  if (normalizedAdmin?.forceDefault) {
+    return null;
+  }
   const schedules = normalizedAdmin?.schedules || {};
 
   // 1. Check Admin early-set holidays (auto-expires when isoDate > endDate)
@@ -420,10 +423,11 @@ export function getHolidayScheduleRowsForAdmin(
     );
     const enabledEarly = Boolean(sched?.enabledEarly && !isExpiredEarly);
 
-    const earlyStartDate =
+    const scheduledStartDate =
       enabledEarly && isIsoDate(sched?.earlyStartDate)
         ? sched.earlyStartDate
-        : referenceIsoDate;
+        : upcoming.windowStart;
+    const earlyStartDate = scheduledStartDate;
     const effectiveEndDate =
       enabledEarly && isIsoDate(sched?.endDate)
         ? sched.endDate
@@ -451,6 +455,7 @@ export function getHolidayScheduleRowsForAdmin(
       officialStartDate: upcoming.startDate,
       officialEndDate: upcoming.endDate,
       autoWindowStart: upcoming.windowStart,
+      scheduledStartDate,
       preDays,
       enabledEarly,
       isExpiredEarly,
@@ -466,7 +471,7 @@ export function getHolidayScheduleRowsForAdmin(
 
 /**
  * Resolve the currently active holiday on Web (returns null on Offline Desktop).
- * Uses Admin early schedule config + automatic 20-day calendar window.
+ * Uses Admin early schedule config + automatic 10-day calendar window.
  */
 export function resolveCurrentActiveHoliday() {
   if (isDesktopLocalMode()) {

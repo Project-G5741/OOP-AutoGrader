@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RotateCcw, Sparkles, Check, Power } from 'lucide-react';
+import { RotateCcw, Sparkles, Check, Power, ImageIcon } from 'lucide-react';
 import DashboardSection from '../components/lecturer/DashboardSection';
 import DatePicker from '../components/ui/DatePicker';
 import { useToast } from '../components/ui/Toast';
@@ -64,23 +64,29 @@ export default function HolidayManagement() {
     [todayIso, adminConfig]
   );
 
-  const hasAnyEarlySchedule = useMemo(
-    () => rows.some((r) => r.enabledEarly),
-    [rows]
+  const forceDefault = Boolean(adminConfig?.forceDefault);
+
+  const hasAnyOverride = useMemo(
+    () => forceDefault || rows.some((r) => r.enabledEarly),
+    [forceDefault, rows]
   );
 
   const getRowDraft = (row) => {
     const draft = draftDates[row.id];
+    const defaultStart =
+      row.scheduledStartDate ?? row.autoWindowStart ?? row.officialStartDate;
     return {
-      earlyStartDate: draft?.earlyStartDate ?? row.earlyStartDate ?? todayIso,
+      earlyStartDate: draft?.earlyStartDate ?? defaultStart,
       endDate: draft?.endDate ?? row.endDate ?? row.officialEndDate,
     };
   };
 
   const handleDateChange = (holidayId, field, value, row) => {
     setDraftDates((prev) => {
+      const defaultStart =
+        row.scheduledStartDate ?? row.autoWindowStart ?? row.officialStartDate;
       const current = prev[holidayId] || {
-        earlyStartDate: row.earlyStartDate || todayIso,
+        earlyStartDate: defaultStart,
         endDate: row.endDate || row.officialEndDate,
       };
       return {
@@ -113,6 +119,7 @@ export default function HolidayManagement() {
     try {
       const nextConfig = {
         ...adminConfig,
+        forceDefault: false,
         schedules: {
           ...(adminConfig?.schedules || {}),
           [row.id]: {
@@ -161,10 +168,43 @@ export default function HolidayManagement() {
   const handleResetAllToAuto = async () => {
     setSavingId('all');
     try {
-      const { config } = await saveAdminHolidayConfigToServer({ schedules: {} });
+      const { config } = await saveAdminHolidayConfigToServer({
+        schedules: {},
+        forceDefault: false,
+      });
       setAdminConfig(config);
       setDraftDates({});
       showToast('All holidays restored to the automatic schedule.', 'success');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleForceDefault = async () => {
+    setSavingId('default');
+    try {
+      const { config } = await saveAdminHolidayConfigToServer({
+        ...(adminConfig || {}),
+        schedules: {},
+        forceDefault: true,
+      });
+      setAdminConfig(config);
+      setDraftDates({});
+      showToast('Default theme background is now forced for all users.', 'success');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleResumeAutomatic = async () => {
+    setSavingId('default');
+    try {
+      const { config } = await saveAdminHolidayConfigToServer({
+        ...(adminConfig || {}),
+        forceDefault: false,
+      });
+      setAdminConfig(config);
+      showToast('Automatic holiday schedule resumed.', 'success');
     } finally {
       setSavingId(null);
     }
@@ -175,7 +215,7 @@ export default function HolidayManagement() {
       <DashboardSection
         title="Holidays"
         actions={
-          hasAnyEarlySchedule ? (
+          hasAnyOverride ? (
             <button
               type="button"
               onClick={handleResetAllToAuto}
@@ -198,7 +238,14 @@ export default function HolidayManagement() {
               <span className="inline-flex items-center gap-2 font-semibold text-foreground">
                 <Sparkles className="h-4 w-4 text-primary" />
                 Showing:{' '}
-                {activeHoliday ? (
+                {forceDefault ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="text-foreground">Default</span>
+                    <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-xs font-semibold text-foreground-secondary">
+                      Forced
+                    </span>
+                  </span>
+                ) : activeHoliday ? (
                   <span className="inline-flex items-center gap-2">
                     <span className="text-primary">{activeHoliday.name}</span>
                     <span
@@ -215,13 +262,75 @@ export default function HolidayManagement() {
                     </span>
                   </span>
                 ) : (
-                  <span className="text-foreground-secondary">Default (no holiday)</span>
+                  <span className="text-foreground-secondary">Default (theme background)</span>
                 )}
               </span>
             </div>
           </div>
 
           <div className="divide-y divide-border">
+            <div
+              className={`flex flex-col gap-4 px-5 py-4 transition-colors lg:flex-row lg:items-center lg:justify-between ${
+                forceDefault && !activeHoliday ? 'bg-primary-light/30' : ''
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div
+                  className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-secondary text-foreground-muted"
+                  aria-hidden
+                >
+                  <ImageIcon className="h-6 w-6" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-foreground">Default</span>
+                    <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-xs text-foreground-secondary">
+                      Theme background
+                    </span>
+                    {forceDefault ? (
+                      <span className="rounded-md bg-secondary-light px-2 py-0.5 text-xs font-semibold text-secondary-text">
+                        Active (forced)
+                      </span>
+                    ) : !activeHoliday ? (
+                      <span className="rounded-md bg-secondary-light px-2 py-0.5 text-xs font-semibold text-secondary-text">
+                        Active
+                      </span>
+                    ) : (
+                      <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-xs text-foreground-muted">
+                        When no holiday applies
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-foreground-muted">
+                    Corporate EdTech 3D backdrop — no holiday overlay or session effects.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {!forceDefault ? (
+                  <button
+                    type="button"
+                    disabled={savingId === 'default'}
+                    onClick={handleForceDefault}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs font-semibold text-foreground-secondary transition-colors hover:bg-surface-tertiary hover:text-foreground disabled:opacity-50 cursor-pointer"
+                  >
+                    <Power className="h-3.5 w-3.5" />
+                    Force default now
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={savingId === 'default'}
+                    onClick={handleResumeAutomatic}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Resume automatic holidays
+                  </button>
+                )}
+              </div>
+            </div>
+
             {rows.map((row) => {
               const draft = getRowDraft(row);
               const isDirty =
@@ -327,7 +436,10 @@ export default function HolidayManagement() {
                         </button>
                       )}
 
-                      {(isDirty || (!row.enabledEarly && draft.earlyStartDate !== todayIso)) && (
+                      {(isDirty ||
+                        (!row.enabledEarly &&
+                          draft.earlyStartDate !==
+                            (row.scheduledStartDate ?? row.autoWindowStart))) && (
                         <button
                           type="button"
                           disabled={isBusy}

@@ -1,0 +1,25 @@
+classDiagram
+    class CashRegister {
+        +double TAX_RATE
+        -int quantity
+        -RetailItem item
+        +CashRegister(RetailItem item, int quantity)
+        +getTotal() double
+        +getTax() double
+        +getSubtotal() double
+    }
+    class RetailItem {
+        -double price
+        -int unitsOnHand
+        -String description
+        +RetailItem(String description, int unitsOnHand, double price)
+        +getPrice() double
+        +getUnitsOnHand() int
+        +getDescription() String
+        +setPrice(double price) void
+        +setUnitsOnHand(int unitsOnHand) void
+        +setDescription(String description) void
+        +setUnitsOnHand(long unitsOnHand) void
+        +printPrice() String
+    }
+    CashRegister --> RetailItem

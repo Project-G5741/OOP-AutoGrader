@@ -30,47 +30,53 @@ describe('vietnameseLunar & 7-major-holiday calendar engine', () => {
     ]);
   });
 
-  it('activates Halloween (31/10) across its 20-day pre-holiday window (11/10 -> 31/10)', () => {
-    expect(resolveActiveHolidayForDate('2026-10-10')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-10-11')?.id).toBe('halloween');
+  it('activates Halloween (31/10) across its 10-day pre-holiday window (21/10 -> 31/10)', () => {
+    expect(resolveActiveHolidayForDate('2026-10-20')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-10-21')?.id).toBe('halloween');
     expect(resolveActiveHolidayForDate('2026-10-31')?.id).toBe('halloween');
     expect(resolveActiveHolidayForDate('2026-11-01')).toBeNull();
   });
 
-  it('activates Tết Lao Động (10/04 -> 01/05) and Tết Thiếu Nhi (12/05 -> 01/06)', () => {
-    expect(resolveActiveHolidayForDate('2026-04-09')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-04-10')?.id).toBe('reunification-labor');
+  it('activates Tết Lao Động (20/04 -> 01/05) and Tết Thiếu Nhi (22/05 -> 01/06)', () => {
+    expect(resolveActiveHolidayForDate('2026-04-19')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-04-20')?.id).toBe('reunification-labor');
     expect(resolveActiveHolidayForDate('2026-05-01')?.id).toBe('reunification-labor');
     expect(resolveActiveHolidayForDate('2026-05-02')).toBeNull();
 
-    expect(resolveActiveHolidayForDate('2026-05-11')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-05-12')?.id).toBe('childrens-day');
+    expect(resolveActiveHolidayForDate('2026-05-21')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-05-22')?.id).toBe('childrens-day');
     expect(resolveActiveHolidayForDate('2026-06-01')?.id).toBe('childrens-day');
     expect(resolveActiveHolidayForDate('2026-06-02')).toBeNull();
   });
 
-  it('hands off sequentially from Noel (04/12 -> 25/12) to Tết Dương Lịch (26/12 -> 01/01)', () => {
-    expect(resolveActiveHolidayForDate('2026-12-03')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-12-04')?.id).toBe('christmas');
+  it('hands off sequentially from Noel (14/12 -> 25/12) to Tết Dương Lịch (22/12 -> 01/01)', () => {
+    expect(resolveActiveHolidayForDate('2026-12-13')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-12-14')?.id).toBe('christmas');
     expect(resolveActiveHolidayForDate('2026-12-25')?.id).toBe('christmas');
     expect(resolveActiveHolidayForDate('2026-12-26')?.id).toBe('new-year');
     expect(resolveActiveHolidayForDate('2027-01-01')?.id).toBe('new-year');
     expect(resolveActiveHolidayForDate('2027-01-02')).toBeNull();
   });
 
-  it('activates Tết Nguyên Đán and Tết Trung Thu 20 days prior by Lunar calendar dates', () => {
-    // 2026 Tết: startDate = 2026-02-16 (29 Chạp), windowStart = 2026-01-27 (startDate - 20d), endDate = 2026-02-21 (Mùng 5)
-    expect(resolveActiveHolidayForDate('2026-01-26')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-01-27')?.id).toBe('tet-nguyen-dan');
+  it('activates Tết Nguyên Đán and Tết Trung Thu 10 days prior by Lunar calendar dates', () => {
+    // 2026 Tết: startDate = 2026-02-16 (29 Chạp), windowStart = 2026-02-06, endDate = 2026-02-21 (Mùng 5)
+    expect(resolveActiveHolidayForDate('2026-02-05')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-02-06')?.id).toBe('tet-nguyen-dan');
     expect(resolveActiveHolidayForDate('2026-02-17')?.id).toBe('tet-nguyen-dan');
     expect(resolveActiveHolidayForDate('2026-02-21')?.id).toBe('tet-nguyen-dan');
     expect(resolveActiveHolidayForDate('2026-02-22')).toBeNull();
 
-    // 2026 Trung Thu: 14/08 ÂL = 2026-09-24 (windowStart = 2026-09-04), 15/08 ÂL = 2026-09-25
-    expect(resolveActiveHolidayForDate('2026-09-03')).toBeNull();
-    expect(resolveActiveHolidayForDate('2026-09-04')?.id).toBe('mid-autumn');
+    // 2026 Trung Thu: 14/08 ÂL = 2026-09-24 (windowStart = 2026-09-14), 15/08 ÂL = 2026-09-25
+    expect(resolveActiveHolidayForDate('2026-09-13')).toBeNull();
+    expect(resolveActiveHolidayForDate('2026-09-14')?.id).toBe('mid-autumn');
     expect(resolveActiveHolidayForDate('2026-09-25')?.id).toBe('mid-autumn');
     expect(resolveActiveHolidayForDate('2026-09-26')).toBeNull();
+  });
+
+  it('supports Admin forceDefault (theme background only)', () => {
+    expect(
+      resolveActiveHolidayForDate('2026-12-25', { forceDefault: true, schedules: {} })
+    ).toBeNull();
   });
 
   it('supports Admin early holiday activation and turns off automatically once endDate passes', () => {
@@ -125,5 +131,12 @@ describe('vietnameseLunar & 7-major-holiday calendar engine', () => {
     expect(hwAfter?.isExpiredEarly).toBe(true);
     expect(hwAfter?.enabledEarly).toBe(false);
     expect(hwAfter?.isActiveEarly).toBe(false);
+  });
+
+  it('defaults Start from to the automatic window start when not on early schedule', () => {
+    const rows = getHolidayScheduleRowsForAdmin('2026-12-12', { schedules: {} });
+    const christmas = rows.find((r) => r.id === 'christmas');
+    expect(christmas?.scheduledStartDate).toBe('2026-12-14');
+    expect(christmas?.earlyStartDate).toBe('2026-12-14');
   });
 });

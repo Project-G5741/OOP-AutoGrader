@@ -1,0 +1,26 @@
+classDiagram
+    class EmailService {
+        +EmailService()
+        +send(String message) void
+    }
+    class INotificationService {
+        <<interface>>
+        +send(String message) void
+    }
+    class NotificationManager {
+        -INotificationService notificationService
+        +NotificationManager(INotificationService notificationService)
+        +notifyUser(String message) void
+    }
+    class PushNotificationService {
+        +PushNotificationService()
+        +send(String message) void
+    }
+    class SMSService {
+        +SMSService()
+        +send(String message) void
+    }
+    EmailService ..|> INotificationService
+    SMSService ..|> INotificationService
+    PushNotificationService ..|> INotificationService
+    NotificationManager --> INotificationService

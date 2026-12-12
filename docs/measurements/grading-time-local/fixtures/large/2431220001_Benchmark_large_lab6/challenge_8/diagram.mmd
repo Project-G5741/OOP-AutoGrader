@@ -1,0 +1,161 @@
+classDiagram
+    class BikeDelivery {
+        +BikeDelivery()
+        +process(String orderID) void
+    }
+    class COD {
+        +COD()
+        +pay(double amount) void
+    }
+    class CreditCard {
+        -String cardNumber
+        +CreditCard(String cardNumber)
+        +getCardNumber() String
+        +setCardNumber(String cardNumber) void
+        +pay(double amount) void
+    }
+    class Customer {
+        -String id
+        -String name
+        -String email
+        -String phoneNumber
+        +Customer()
+        +Customer(String name, String email, String phoneNumber)
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getEmail() String
+        +setEmail(String email) void
+        +getPhoneNumber() String
+        +setPhoneNumber(String phoneNumber) void
+    }
+    class DeliveryMethod {
+        <<interface>>
+        +process(String orderID) void
+    }
+    class Discount {
+        <<interface>>
+        +execute(double amount) double
+    }
+    class FixedDiscount {
+        -double discountAmount
+        +FixedDiscount(double discountAmount)
+        +getDiscountAmount() double
+        +setDiscountAmount(double discountAmount) void
+        +execute(double amount) double
+    }
+    class MenuItem {
+        -String id
+        -String name
+        -double price
+        -int unitsOnHand
+        -String description
+        +MenuItem()
+        +MenuItem(String name, double price, int unitsOnHand, String description)
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getPrice() double
+        +setPrice(double price) void
+        +getUnitsOnHand() int
+        +setUnitsOnHand(int unitsOnHand) void
+        +getDescription() String
+        +setDescription(String description) void
+    }
+    class NoDiscount {
+        +NoDiscount()
+        +execute(double amount) double
+    }
+    class Order {
+        -String id
+        -LocalDate orderDate
+        -Customer c
+        -Map~MenuItem,Integer~ items
+        +Order()
+        +Order(Customer c)
+        +addMenuItem(MenuItem m) void
+        +removeMenuItem(MenuItem m) void
+        +getSubTotal() double
+        +getId() String
+        +setId(String id) void
+        +getOrderDate() LocalDate
+        +setOrderDate(LocalDate orderDate) void
+        +getC() Customer
+        +setC(Customer c) void
+        +getItems() Map~MenuItem,Integer~
+        +setItems(Map~MenuItem,Integer~ items) void
+    }
+    class OrderService {
+        -String id
+        -LocalDate processDate
+        -Discount discount
+        -PaymentMethod payment
+        -DeliveryMethod delivery
+        +OrderService(Discount discount, PaymentMethod payment, DeliveryMethod delivery)
+        +process(Order o) void
+        +getId() String
+        +setId(String id) void
+        +getProcessDate() LocalDate
+        +setProcessDate(LocalDate processDate) void
+        +getDiscount() Discount
+        +setDiscount(Discount discount) void
+        +getPayment() PaymentMethod
+        +setPayment(PaymentMethod payment) void
+        +getDelivery() DeliveryMethod
+        +setDelivery(DeliveryMethod delivery) void
+    }
+    class PaymentMethod {
+        <<interface>>
+        +pay(double amount) void
+    }
+    class PercentageDiscount {
+        -double discountPercentage
+        +PercentageDiscount(double discountPercentage)
+        +getDiscountPercentage() double
+        +setDiscountPercentage(double discountPercentage) void
+        +execute(double amount) double
+    }
+    class Restaurant {
+        -String id
+        -String name
+        -String location
+        -double rating
+        -String phoneNumber
+        -List~MenuItem~ menu
+        +Restaurant()
+        +Restaurant(String name, String location, String phoneNumber)
+        +addMenuItem(MenuItem m) void
+        +removeMenuItem(MenuItem m) void
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getLocation() String
+        +setLocation(String location) void
+        +getRating() double
+        +setRating(double rating) void
+        +getPhoneNumber() String
+        +setPhoneNumber(String phoneNumber) void
+        +getMenu() List~MenuItem~
+        +setMenu(List~MenuItem~ menu) void
+    }
+    class RocketDelivery {
+        +RocketDelivery()
+        +process(String orderID) void
+    }
+    Order o-- MenuItem
+    Restaurant *-- MenuItem
+    Order o-- Customer
+    OrderService --> Order
+    COD ..|> PaymentMethod
+    CreditCard ..|> PaymentMethod
+    OrderService o-- PaymentMethod
+    RocketDelivery ..|> DeliveryMethod
+    BikeDelivery ..|> DeliveryMethod
+    OrderService o-- DeliveryMethod
+    PercentageDiscount ..|> Discount
+    NoDiscount ..|> Discount
+    FixedDiscount ..|> Discount
+    OrderService o-- Discount
