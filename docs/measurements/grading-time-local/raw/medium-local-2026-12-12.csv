@@ -1,0 +1,8 @@
+﻿run,elapsed_ms
+1,591
+2,549
+3,648
+4,643
+5,662
+median_ms,mean_ms,p95_ms,min_ms,max_ms
+643,619,662,549,662

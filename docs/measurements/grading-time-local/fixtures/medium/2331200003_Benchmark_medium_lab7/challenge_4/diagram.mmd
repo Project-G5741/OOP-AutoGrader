@@ -1,0 +1,35 @@
+classDiagram
+    class CashPayment {
+        +pay(double amount) void
+    }
+    class CreditCardPayment {
+        +pay(double amount) void
+    }
+    class PaymentStrategy {
+        <<interface>>
+        +pay(double amount) void
+    }
+    class PaypalPayment {
+        +pay(double amount) void
+    }
+    class ShoppingCart {
+        -List~ShoppingItem~ items
+        -PaymentStrategy paymentStrategy
+        +ShoppingCart()
+        +addItem(ShoppingItem item) void
+        +calculateTotal() double
+        +setPaymentStrategy(PaymentStrategy strategy) void
+        +checkout() void
+    }
+    class ShoppingItem {
+        -String description
+        -double cost
+        +ShoppingItem(String description, double cost)
+        +getDescription() String
+        +getCost() double
+    }
+    CreditCardPayment ..|> PaymentStrategy
+    PaypalPayment ..|> PaymentStrategy
+    CashPayment ..|> PaymentStrategy
+    ShoppingCart o-- PaymentStrategy
+    ShoppingCart *-- ShoppingItem

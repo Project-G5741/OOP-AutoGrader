@@ -1,0 +1,38 @@
+classDiagram
+    class BaseDecorator {
+        <<abstract>>
+        #Coffee decoratedCoffee
+        #BaseDecorator(Coffee coffee)
+        +getCost() double
+        +getDescription() String
+    }
+    class Coffee {
+        <<interface>>
+        +getCost() double
+        +getDescription() String
+    }
+    class MilkDecorator {
+        +MilkDecorator(Coffee coffee)
+        +getCost() double
+        +getDescription() String
+    }
+    class SimpleCoffee {
+        +getCost() double
+        +getDescription() String
+    }
+    class SugarDecorator {
+        +SugarDecorator(Coffee coffee)
+        +getCost() double
+        +getDescription() String
+    }
+    class WhippedCreamDecorator {
+        +WhippedCreamDecorator(Coffee coffee)
+        +getCost() double
+        +getDescription() String
+    }
+    SimpleCoffee ..|> Coffee
+    BaseDecorator ..|> Coffee
+    BaseDecorator o-- Coffee
+    MilkDecorator --|> BaseDecorator
+    SugarDecorator --|> BaseDecorator
+    WhippedCreamDecorator --|> BaseDecorator

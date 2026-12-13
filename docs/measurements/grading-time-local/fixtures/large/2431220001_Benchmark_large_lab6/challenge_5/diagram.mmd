@@ -1,0 +1,46 @@
+classDiagram
+    class FastShippingService {
+        +FastShippingService()
+        +ship(Order order) void
+    }
+    class IOrderValidator {
+        <<interface>>
+        +isValid(Order order) boolean
+    }
+    class IPaymentProcessor {
+        <<interface>>
+        +processPayment(Order order) void
+    }
+    class IShippingService {
+        <<interface>>
+        +ship(Order order) void
+    }
+    class Order {
+        -String orderId
+        -double value
+        +Order(String orderId, double value)
+        +getOrderId() String
+        +getValue() double
+    }
+    class OrderProcessor {
+        -IOrderValidator validator
+        -IPaymentProcessor paymentProcessor
+        -IShippingService shippingService
+        +OrderProcessor(IOrderValidator validator, IPaymentProcessor paymentProcessor, IShippingService shippingService)
+        +process(Order order) void
+    }
+    class OrderValidator {
+        +OrderValidator()
+        +isValid(Order order) boolean
+    }
+    class StandardShippingService {
+        +StandardShippingService()
+        +ship(Order order) void
+    }
+    OrderValidator ..|> IOrderValidator
+    FastShippingService ..|> IShippingService
+    StandardShippingService ..|> IShippingService
+    OrderProcessor --> Order
+    OrderProcessor --> IOrderValidator
+    OrderProcessor --> IPaymentProcessor
+    OrderProcessor --> IShippingService

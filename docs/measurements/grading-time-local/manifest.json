@@ -1,0 +1,75 @@
+{
+  "description": "Local grading-time benchmark (thesis Table 4.6). Render omitted — measure separately on warm production.",
+  "apiBaseDefault": "http://localhost:8002",
+  "runsPerSize": 5,
+  "warmupRuns": 2,
+  "reportStats": ["mean", "median", "p95", "min", "max"],
+  "metric": "HTTP wall-clock from POST /api/submissions/{labId}/{attempt}/upload until JSON response (upload-to-result, same as student UI timer).",
+  "sizes": [
+    {
+      "id": "small",
+      "label": "Small",
+      "thesisDefinition": "1 challenge, 2 classes",
+      "labName": "Lab 3",
+      "labId": "3f578de2-6b7f-41c5-b512-7d8d726b99af",
+      "rubricChallenges": 5,
+      "rubricClassesTotal": 15,
+      "uploadChallenges": 5,
+      "uploadClassesInPackage": 15,
+      "fixtureDir": "small/2331200002_Benchmark_small_lab3_full",
+      "fixtureZip": "fixtures/small-2331200002_Benchmark_small_lab3_full.zip",
+      "fixtureNote": "Thesis Small = 1 challenge / 2 classes; end-to-end benchmark uses full Lab 3 (5 challenges): challenge_1 golden (CashRegister, RetailItem), challenges 2-5 compile-ready stubs + diagram.mmd per rubric class.",
+      "dashboard": "Student → Lab 3 → drop full folder (challenge_1 … challenge_5).",
+      "benchmarkStudent": {
+        "email": "anh.doanthi.cit23@eiu.edu.vn",
+        "name": "DOAN THI LAN ANH",
+        "irn": "2331200002",
+        "roles": "STUDENT",
+        "sessionVersion": 0
+      }
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "thesisDefinition": "5 challenges, 31 classes",
+      "labName": "Lab 7",
+      "labId": "63527985-e0b1-4842-b0af-7c7eb46fad1b",
+      "rubricChallenges": 5,
+      "rubricClassesTotal": 27,
+      "uploadChallenges": 5,
+      "uploadClassesInPackage": 26,
+      "fixtureDir": "medium/2331200003_Benchmark_medium_lab7",
+      "fixtureZip": "fixtures/medium-2331200003_Benchmark_medium_lab7.zip",
+      "note": "Neon rubric today: Lab 7 = 5 challenges / 27 classes (no Lab_4 perfect folder in repo). Lab 4 is 5 / 27 classes — same scale; use lecturer solution there if thesis must cite Lab 4 by name.",
+      "dashboard": "Student → Lab 7 → drop full folder (challenge_1 … challenge_5).",
+      "benchmarkStudent": {
+        "email": "anh.lenguyen.cit23@eiu.edu.vn",
+        "name": "LE NGUYEN ANH",
+        "irn": "2331200003",
+        "roles": "STUDENT",
+        "sessionVersion": 0
+      }
+    },
+    {
+      "id": "large",
+      "label": "Large",
+      "thesisDefinition": "8 challenges, 50 classes",
+      "labName": "Lab 6",
+      "labId": "0714590d-bc83-49e7-96f4-6aa81393ae90",
+      "rubricChallenges": 8,
+      "rubricClassesTotal": 50,
+      "uploadChallenges": 8,
+      "uploadClassesInPackage": 49,
+      "fixtureDir": "large/2431220001_Benchmark_large_lab6",
+      "fixtureZip": "fixtures/large-2431220001_Benchmark_large_lab6.zip",
+      "dashboard": "Student → Lab 6 → drop full folder (challenge_1 … challenge_8).",
+      "benchmarkStudent": {
+        "email": "anh.phamvuong.cit24@eiu.edu.vn",
+        "name": "PHAM VUONG ANH",
+        "irn": "2431220001",
+        "roles": "STUDENT",
+        "sessionVersion": 0
+      }
+    }
+  ]
+}

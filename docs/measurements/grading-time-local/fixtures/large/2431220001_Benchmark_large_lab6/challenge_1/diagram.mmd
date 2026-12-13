@@ -1,0 +1,30 @@
+classDiagram
+    class Circle {
+        -double radius
+        +Circle(double radius)
+        +draw() void
+        +calculateArea() double
+    }
+    class Rectangle {
+        -double width
+        -double height
+        +Rectangle(double width, double height)
+        +draw() void
+        +calculateArea() double
+    }
+    class Shape {
+        <<abstract>>
+        +Shape()
+        +draw()* void
+        +calculateArea()* double
+    }
+    class Triangle {
+        -double base
+        -double height
+        +Triangle(double base, double height)
+        +draw() void
+        +calculateArea() double
+    }
+    Circle --|> Shape
+    Rectangle --|> Shape
+    Triangle --|> Shape

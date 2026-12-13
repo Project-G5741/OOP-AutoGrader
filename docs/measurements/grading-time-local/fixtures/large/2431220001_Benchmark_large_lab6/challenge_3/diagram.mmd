@@ -1,0 +1,19 @@
+classDiagram
+    class CreditCardPaymentProcessor {
+        +CreditCardPaymentProcessor()
+        +payWithCreditCard(double amount, String cardNumber) void
+    }
+    class ICreditCardPayment {
+        <<interface>>
+        +payWithCreditCard(double amount, String cardNumber) void
+    }
+    class IPayPalPayment {
+        <<interface>>
+        +payWithPayPal(double amount, String payPalEmail) void
+    }
+    class PayPalPaymentProcessor {
+        +PayPalPaymentProcessor()
+        +payWithPayPal(double amount, String payPalEmail) void
+    }
+    CreditCardPaymentProcessor ..|> ICreditCardPayment
+    PayPalPaymentProcessor ..|> IPayPalPayment

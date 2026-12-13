@@ -1,0 +1,42 @@
+classDiagram
+    class Circle {
+        -double diameter
+        +Circle(double diameter)
+        +draw() void
+    }
+    class CircleFactory {
+        +CircleFactory()
+        +getShape() Shape
+    }
+    class Rectangle {
+        -double width
+        -double length
+        +Rectangle(double width, double length)
+        +draw() void
+    }
+    class RectangleFactory {
+        +getShape() Shape
+    }
+    class Shape {
+        <<interface>>
+        +draw() void
+    }
+    class ShapeFactory {
+        <<abstract>>
+        +getShape()* Shape
+    }
+    class Square {
+        -double side
+        +Square(double side)
+        +draw() void
+    }
+    class SquareFactory {
+        +getShape() Shape
+    }
+    Circle ..|> Shape
+    Rectangle ..|> Shape
+    Square ..|> Shape
+    CircleFactory --|> ShapeFactory
+    RectangleFactory --|> ShapeFactory
+    SquareFactory --|> ShapeFactory
+    ShapeFactory --> Shape

@@ -1,0 +1,21 @@
+classDiagram
+    class Employee {
+        <<abstract>>
+        #String name
+        +Employee(String name)
+        +calculatePay()* double
+        +getName() String
+    }
+    class FullTimeEmployee {
+        -double salary
+        +FullTimeEmployee(String name, double salary)
+        +calculatePay() double
+    }
+    class PartTimeEmployee {
+        -double hourlyRate
+        -double hoursWorked
+        +PartTimeEmployee(String name, double hourlyRate, double hoursWorked)
+        +calculatePay() double
+    }
+    FullTimeEmployee --|> Employee
+    PartTimeEmployee --|> Employee
