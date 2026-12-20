@@ -9,7 +9,7 @@ import com.eiu.capstone.backend.DTO.BulkCurrentTermStudentIrnsResponse;
 import com.eiu.capstone.backend.service.bulk.LecturerBulkGradingService;
 
 /**
- * Lecturer Bulk Grading membership helpers (IRN set for drop-time gates).
+ * Lecturer Bulk Grading membership helpers (IRN set for drop-time gates + enrollment names).
  */
 @RestController
 @RequestMapping("/api/lecturer/bulk-grading")

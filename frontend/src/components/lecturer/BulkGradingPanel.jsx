@@ -10,6 +10,7 @@ import {
   modeMatchesLab,
   parseBulkMainFolder,
 } from '../../utils/bulkFolderParse';
+import { ingestLabZip, isZipFileName } from '../../utils/moodleZipIngest';
 import { apiFetch } from '../../utils/apiFetch';
 import { authHeaders } from '../../utils/authHeaders';
 import { readFriendlyApiError, toFriendlyError } from '../../utils/apiError';
@@ -68,8 +69,44 @@ function resultsTabClass(active) {
   }`;
 }
 
-function challengeTabLabel(challenge, index) {
+export function challengeTabLabel(challenge, index) {
   return challenge?.name || `Challenge ${challenge?.challengeNumber ?? index + 1}`;
+}
+
+/** Per-challenge totals for Bulk export, after Operational Testcase. */
+export function challengeScoreExportFields(row, challenges = [], { blank = '—' } = {}) {
+  const fields = {};
+  const used = new Set();
+  challenges.forEach((challenge, index) => {
+    let label = challengeTabLabel(challenge, index);
+    if (used.has(label)) {
+      label = `${label} (${challenge.challengeNumber ?? index + 1})`;
+    }
+    used.add(label);
+    if (row?.error) {
+      fields[label] = blank;
+      return;
+    }
+    const score = scoreForResultsTab(row, challenge.id, challenges);
+    fields[label] = score == null || score === '' ? blank : formatNumber(score);
+  });
+  return fields;
+}
+
+export function buildBulkGradingExportRows(sortedRows, challenges = []) {
+  return sortedRows.map((row) => ({
+    Student: formatText(row.studentName),
+    ID: row.studentId,
+    Score: row.error
+      ? '—'
+      : formatNumber(scoreForResultsTab(row, 'overview', challenges)),
+    ...(row.error
+      ? pillarExportFields(null)
+      : pillarExportFields(pillarsForResultsTab(row, 'overview', challenges))),
+    ...challengeScoreExportFields(row, challenges),
+    Plagiarism: row.error ? '—' : (row.plagiarismLabel || '—'),
+    Error: row.error || '',
+  }));
 }
 
 /**
@@ -140,6 +177,7 @@ function buildStudentMultipart(student) {
 export default function BulkGradingPanel({ labs = [] }) {
   const showToast = useToast();
   const inputRef = useRef(null);
+  const zipInputRef = useRef(null);
   const cancelGradingRef = useRef(false);
   const [labId, setLabId] = useState('');
   const [mode, setMode] = useState('EXAM');
@@ -158,6 +196,7 @@ export default function BulkGradingPanel({ labs = [] }) {
   /** @type {'loading'|'ready'|'empty-roster'|'no-quarter'|'error'} */
   const [membershipStatus, setMembershipStatus] = useState('loading');
   const [enrolledIrns, setEnrolledIrns] = useState(() => new Set());
+  const [enrolledNames, setEnrolledNames] = useState(() => new Map());
   const [membershipError, setMembershipError] = useState(null);
   const [retainedNotice, setRetainedNotice] = useState(false);
 
@@ -174,6 +213,7 @@ export default function BulkGradingPanel({ labs = [] }) {
         if (cancelled) return;
         if (response.status === 409) {
           setEnrolledIrns(new Set());
+          setEnrolledNames(new Map());
           setMembershipStatus('no-quarter');
           return;
         }
@@ -185,11 +225,21 @@ export default function BulkGradingPanel({ labs = [] }) {
         const normalized = list
           .map((code) => String(code ?? '').trim())
           .filter((code) => /^\d{10}$/.test(code));
+        const names = new Map();
+        const rawNames = data?.namesByIrn;
+        if (rawNames && typeof rawNames === 'object' && !Array.isArray(rawNames)) {
+          for (const [irn, name] of Object.entries(rawNames)) {
+            const id = String(irn ?? '').trim();
+            if (/^\d{10}$/.test(id)) names.set(id, String(name ?? '').trim());
+          }
+        }
         setEnrolledIrns(new Set(normalized));
+        setEnrolledNames(names);
         setMembershipStatus(normalized.length > 0 ? 'ready' : 'empty-roster');
       } catch (err) {
         if (cancelled) return;
         setEnrolledIrns(new Set());
+        setEnrolledNames(new Map());
         setMembershipStatus('error');
         setMembershipError(toFriendlyError(err, 'bulk-grade'));
       }
@@ -350,33 +400,19 @@ export default function BulkGradingPanel({ labs = [] }) {
 
   const handleExportBulkResults = useCallback(async (format) => {
     if (!rows.length) return;
-    const exportRows = sortedRows.map((row) => ({
-      Student: formatText(row.studentName),
-      ID: row.studentId,
-      Score: row.error
-        ? '—'
-        : formatNumber(scoreForResultsTab(row, resultsTab, labChallenges)),
-      ...(row.error
-        ? pillarExportFields(null)
-        : pillarExportFields(pillarsForResultsTab(row, resultsTab, labChallenges))),
-      Plagiarism: row.error ? '—' : (row.plagiarismLabel || '—'),
-      Error: row.error || '',
-    }));
+    const exportRows = buildBulkGradingExportRows(sortedRows, labChallenges);
     const labSlug = String(selectedLab?.name || selectedLab?.id || 'lab').replace(/\s+/g, '_');
-    const tabSlug = bulkResultsTabLabel.replace(/\s+/g, '_');
     await exportDataset(format, {
       rows: exportRows,
-      title: `Bulk Grading — ${formatText(selectedLab?.name)} — ${bulkResultsTabLabel}`,
-      fileBase: `bulk_grading_${labSlug}_${tabSlug}`,
+      title: `Bulk Grading — ${formatText(selectedLab?.name)}`,
+      fileBase: `bulk_grading_${labSlug}`,
     });
-  }, [sortedRows, resultsTab, labChallenges, selectedLab, bulkResultsTabLabel]);
+  }, [sortedRows, labChallenges, selectedLab]);
 
   const membershipReady = membershipStatus === 'ready';
   const dropBlocked = !membershipReady || grading || !modeOk;
 
-  const applyEntries = useCallback((entries, label) => {
-    if (membershipStatus !== 'ready') return;
-    const result = parseBulkMainFolder(entries, mode, { enrolledIrns });
+  const resetParseSession = useCallback((label, result) => {
     setParseResult(result);
     setFolderLabel(label || 'dropped folder');
     setRows([]);
@@ -387,11 +423,43 @@ export default function BulkGradingPanel({ labs = [] }) {
     setResultsTab('overview');
     setResultsPage(0);
     setResultsSort({ field: 'studentName', direction: 'asc' });
-  }, [mode, enrolledIrns, membershipStatus]);
+  }, []);
+
+  const applyEntries = useCallback((entries, label) => {
+    if (membershipStatus !== 'ready') return;
+    resetParseSession(label || 'dropped folder', parseBulkMainFolder(entries, mode, { enrolledIrns, enrolledNames }));
+  }, [mode, enrolledIrns, enrolledNames, membershipStatus, resetParseSession]);
+
+  const applyZipFile = useCallback(async (file) => {
+    if (membershipStatus !== 'ready') return;
+    if (mode === 'EXAM') {
+      resetParseSession(file.name, {
+        accepted: [],
+        skipped: [{ path: file.name, reason: 'Exam mode expects a Main folder, not a zip' }],
+      });
+      return;
+    }
+    const ingested = await ingestLabZip(await file.arrayBuffer(), { fileName: file.name });
+    const parsed = ingested.entries.length
+      ? parseBulkMainFolder(ingested.entries, mode, { enrolledIrns, enrolledNames })
+      : { accepted: [], skipped: [] };
+    resetParseSession(file.name, {
+      accepted: parsed.accepted,
+      skipped: [...ingested.skipped, ...parsed.skipped],
+    });
+  }, [mode, enrolledIrns, enrolledNames, membershipStatus, resetParseSession]);
 
   const handleInputFiles = (fileList) => {
     if (dropBlocked) return;
-    const collected = Array.from(fileList).map((file) => ({
+    const files = Array.from(fileList);
+    const loneZip = files.length === 1 && isZipFileName(files[0].name) && !files[0].webkitRelativePath;
+    if (loneZip) {
+      applyZipFile(files[0]);
+      if (inputRef.current) inputRef.current.value = '';
+      if (zipInputRef.current) zipInputRef.current.value = '';
+      return;
+    }
+    const collected = files.map((file) => ({
       file,
       relativePath: file.webkitRelativePath || file.name,
     }));
@@ -404,9 +472,22 @@ export default function BulkGradingPanel({ labs = [] }) {
     event.preventDefault();
     setIsDragging(false);
     if (dropBlocked) return;
+    const dtFiles = Array.from(event.dataTransfer?.files || []);
     const items = event.dataTransfer?.items;
-    if (!items?.length) return;
-    const topLevel = Array.from(items).map((item) => item.webkitGetAsEntry()).filter(Boolean);
+    const topLevel = items?.length
+      ? Array.from(items).map((item) => item.webkitGetAsEntry()).filter(Boolean)
+      : [];
+    const zipOnlyDrop = topLevel.length
+      ? topLevel.every((e) => e.isFile && isZipFileName(e.name))
+      : dtFiles.length > 0 && dtFiles.every((f) => isZipFileName(f.name));
+    if (zipOnlyDrop) {
+      const zipFile = dtFiles.find((f) => isZipFileName(f.name));
+      if (zipFile) {
+        await applyZipFile(zipFile);
+        return;
+      }
+    }
+    if (!topLevel.length) return;
     const collected = [];
     for (const entry of topLevel) {
       await walkEntry(entry, '', collected);
@@ -650,20 +731,34 @@ export default function BulkGradingPanel({ labs = [] }) {
           <div className="mx-auto mb-2 h-16 w-16">
             <LottieAnimation animationData={uploadCloudData} className="h-full w-full" />
           </div>
-          <p className="text-sm font-semibold text-foreground">Drop Main folder here</p>
+          <p className="text-sm font-semibold text-foreground">
+            {mode === 'EXAM' ? 'Drop Main folder here' : 'Drop Main folder or Moodle zip here'}
+          </p>
           <p className="mt-1 font-mono text-xs text-foreground-muted">
             {mode === 'EXAM'
               ? 'Main → IRN_Name → .java / .mmd'
-              : 'Main → IRN_Name → challenge_n → .java / .mmd'}
+              : 'Main → IRN_Name → challenge_n, or Moodle assignment zip'}
           </p>
-          <button
-            type="button"
-            disabled={dropBlocked}
-            onClick={() => inputRef.current?.click()}
-            className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
-          >
-            Select folder
-          </button>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={dropBlocked}
+              onClick={() => inputRef.current?.click()}
+              className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
+            >
+              Select folder
+            </button>
+            {mode === 'LAB' && (
+              <button
+                type="button"
+                disabled={dropBlocked}
+                onClick={() => zipInputRef.current?.click()}
+                className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface-secondary disabled:opacity-50"
+              >
+                Select zip
+              </button>
+            )}
+          </div>
           <input
             ref={inputRef}
             type="file"
@@ -672,6 +767,14 @@ export default function BulkGradingPanel({ labs = [] }) {
             webkitdirectory=""
             directory=""
             multiple
+            disabled={dropBlocked}
+            onChange={(e) => handleInputFiles(e.target.files || [])}
+          />
+          <input
+            ref={zipInputRef}
+            type="file"
+            accept=".zip,application/zip"
+            className="hidden"
             disabled={dropBlocked}
             onChange={(e) => handleInputFiles(e.target.files || [])}
           />
@@ -740,8 +843,12 @@ export default function BulkGradingPanel({ labs = [] }) {
               aria-label="Accepted student folders"
             >
               {parseResult.accepted.map((s) => (
-                <li key={s.folderName} className="min-w-0 truncate" title={`${s.studentId}_${s.studentName}`}>
-                  ✓ {s.studentId}_{s.studentName}
+                <li
+                  key={s.folderName}
+                  className="min-w-0 truncate"
+                  title={s.studentName ? `${s.studentId} ${s.studentName}` : s.studentId}
+                >
+                  ✓ {s.studentName ? `${s.studentId} ${s.studentName}` : s.studentId}
                 </li>
               ))}
             </ul>

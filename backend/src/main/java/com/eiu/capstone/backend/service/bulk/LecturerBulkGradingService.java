@@ -73,13 +73,28 @@ public class LecturerBulkGradingService {
     }
 
     /**
-     * Current-quarter enrolled {@code student_code} values (including inactive).
+     * Current-quarter enrolled {@code student_code} values (including inactive)
+     * and {@code UserAccount.fullName} keyed by IRN.
      * HTTP 409 when no current quarter is set.
      */
     public BulkCurrentTermStudentIrnsResponse listCurrentTermStudentIrns() {
         requireCurrentTerm();
-        List<String> irns = termEnrollmentRepository.findStudentCodesEnrolledInCurrentTerm();
-        return new BulkCurrentTermStudentIrnsResponse(irns != null ? irns : List.of());
+        List<Object[]> rows = termEnrollmentRepository.findStudentCodeAndFullNameEnrolledInCurrentTerm();
+        Map<String, String> namesByIrn = new LinkedHashMap<>();
+        if (rows != null) {
+            for (Object[] row : rows) {
+                if (row == null || row.length == 0 || row[0] == null) {
+                    continue;
+                }
+                String irn = row[0].toString().trim();
+                if (irn.isEmpty()) {
+                    continue;
+                }
+                String name = row.length > 1 && row[1] != null ? row[1].toString().trim() : "";
+                namesByIrn.putIfAbsent(irn, name);
+            }
+        }
+        return new BulkCurrentTermStudentIrnsResponse(List.copyOf(namesByIrn.keySet()), namesByIrn);
     }
 
     public BulkGradeResponse gradeOne(UUID labId, BulkGradeMode mode, List<MultipartFile> files) {

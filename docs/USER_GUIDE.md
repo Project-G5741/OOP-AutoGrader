@@ -54,7 +54,7 @@ After a successful login the system routes you automatically:
 The lecturer interface has a top navigation bar with sections including **Dashboard**, **Score**, **Grading**, **Users**, **Terms**, **Projects**, and **Reports**.
 
 - **Score** — cross-lab grade matrix (persisted roster scores).
-- **Grading** — ephemeral Bulk Grading of a multi-student Main folder dump (does not write to Score or the lab roster).
+- **Grading** — ephemeral Bulk Grading of a multi-student Main folder dump, or a Moodle assignment zip in Lab mode (does not write to Score or the lab roster).
 
 ---
 
@@ -140,17 +140,18 @@ Click the **Export** button (top-right of the Score section) and choose **CSV** 
 
 ### 2.2.1 Grading — Bulk Folder Grading
 
-**What it does:** Ephemeral grade of a multi-student Main folder dump against one lab. Results stay on this page only — they are **not** written to Score, the lab roster, or plagiarism tables.
+**What it does:** Ephemeral grade of a multi-student Main folder dump (or, in Lab mode, a Moodle assignment zip) against one lab. Results stay on this page only — they are **not** written to Score, the lab roster, or plagiarism tables.
 
 #### How to Use
 
 1. Click **Grading** in the top navigation.
 2. Select a **Lab** and choose **Lab** or **Exam** mode.
-   - **Lab mode** expects `Main → IRN_Name → challenge_n → .java/.mmd`.
+   - **Lab mode** expects `Main → IRN_Name → challenge_n → .java/.mmd`, or a Moodle “download all submissions” zip (nested `.zip` / `.rar`; `.7z` students are skipped).
    - **Exam mode** expects `Main → IRN_Name → .java/.mmd` and requires the lab to have exactly one challenge.
-3. Drop (or pick) the Main folder. Review **accepted** and **skipped** students, then click **Start Grading**.
+3. Drop (or pick) the Main folder, or in Lab mode a Moodle zip. Review **accepted** and **skipped** students (Student names come from Quarter Enrollment for each ID), then click **Start Grading**.
 4. Watch **Graded n / N** progress. After the batch finishes, the **Plagiarism** column shows within-batch overlap only.
 5. Click **View Submission** for Score-style Class/MMD breakdown of that ephemeral result.
+6. **Export** downloads Student, ID, Score, MMD, Declaration test, Operational Testcase, then one score column per challenge, then Plagiarism and Error.
 
 ---
 
@@ -554,7 +555,7 @@ A: The system detected code similarity between submissions. Flags usually appear
 A: Lecturers can export from:  
 - **Dashboard → Overview tab** — per-lab student roster (CSV / Excel).  
 - **Score section** — full cross-lab grade matrix (CSV / Excel).
-- **Grading section** — ephemeral Bulk Grading of a Main folder (not persisted to Score).
+- **Grading section** — ephemeral Bulk Grading of a Main folder or Lab-mode Moodle zip (not persisted to Score).
 
 ---
 
