@@ -94,12 +94,16 @@ class LecturerBulkGradingServiceTest {
 
     @Test
     void listCurrentTermStudentIrns_includesInactiveCodes() {
-        when(termEnrollmentRepository.findStudentCodesEnrolledInCurrentTerm())
-                .thenReturn(List.of("2331200057", "2331200058"));
+        when(termEnrollmentRepository.findStudentCodeAndFullNameEnrolledInCurrentTerm())
+                .thenReturn(List.of(
+                        new Object[] { "2331200057", "Doan Thi Lan Anh" },
+                        new Object[] { "2331200058", "Nguyen Van A" }));
 
         BulkCurrentTermStudentIrnsResponse response = service.listCurrentTermStudentIrns();
 
         assertEquals(List.of("2331200057", "2331200058"), response.getIrns());
+        assertEquals("Doan Thi Lan Anh", response.getNamesByIrn().get("2331200057"));
+        assertEquals("Nguyen Van A", response.getNamesByIrn().get("2331200058"));
     }
 
     @Test

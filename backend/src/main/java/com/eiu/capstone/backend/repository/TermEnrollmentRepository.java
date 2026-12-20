@@ -36,6 +36,20 @@ public interface TermEnrollmentRepository extends JpaRepository<TermEnrollment, 
             """)
     List<String> findStudentCodesEnrolledInCurrentTerm();
 
+    /**
+     * Current-term {@code student_code} plus {@code full_name} (enrollment display name).
+     * Includes inactive/suspended accounts; never falls back to teacher_code.
+     */
+    @Query("""
+            SELECT DISTINCT u.studentCode, u.fullName
+            FROM TermEnrollment te
+            JOIN te.user u
+            WHERE te.term.current = true
+              AND u.studentCode IS NOT NULL
+              AND TRIM(u.studentCode) <> ''
+            """)
+    List<Object[]> findStudentCodeAndFullNameEnrolledInCurrentTerm();
+
     @Query(value = """
             SELECT DISTINCT u.id
             FROM term_enrollment te
